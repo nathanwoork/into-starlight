@@ -70,6 +70,7 @@
       when: "日", whenEn: "Day", slot: "工作 · 备考 · 创作"
     }
   ];
+  PRODUCTS.forEach((p) => { p.photo = `assets/photos/${p.id}.jpg`; p.top = `assets/photos/${p.id}-top.jpg`; });
   const P = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]));
   const SIZES = {
     small: { zh: "小杯", g: "55 g", note: "初次尝试 · 送礼 · 小空间" },
@@ -214,26 +215,12 @@
     }
   })();
 
-  // hero candle group
-  (() => {
-    const pos = [ // [id, left, bottom, width, z]
-      ["rest", 128, 70, 122, 1], ["focus", 296, 64, 118, 1],
-      ["harmony", 0, 0, 152, 2], ["abundance", 196, 0, 152, 3]
-    ];
-    $("#heroCandles").innerHTML = pos.map(([id, l, b, w, z]) =>
-      `<div class="hc" style="left:${l}px;bottom:${b}px;width:${w}px;z-index:${z}">${candleSVG(P[id], { lit: true, chips: 26 })}</div>`).join("");
-  })();
-
   // split 1 visual
-  $("#splitCandle").innerHTML = `
-    <svg viewBox="0 0 400 400" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">
-      <circle cx="200" cy="196" r="150" fill="none" stroke="#C9974A" stroke-opacity=".45" stroke-width="1.2"/>
-      <circle cx="200" cy="196" r="164" fill="none" stroke="#C9974A" stroke-opacity=".2" stroke-width="1" stroke-dasharray="2 6"/>
-      ${star4(200, 46, 9, "#C9974A")}${star4(86, 120, 4, "#D8B06A")}${star4(322, 110, 5, "#D8B06A")}${star4(336, 270, 3.5, "#D8B06A")}${star4(70, 280, 3, "#D8B06A")}
-      <ellipse cx="200" cy="346" rx="130" ry="12" fill="rgba(122,67,87,.08)"/>
-    </svg>
-    <div style="width:52%;position:relative;margin-top:-10px">${candleSVG(P.harmony, { lit: true, chips: 34, seed: "split" })}</div>
-    `;
+  (() => {
+    const m = $("#splitCandle");
+    m.classList.remove("media-cream"); m.classList.add("photo");
+    m.innerHTML = `<img src="${P.abundance.photo}" alt="丰盛 Abundance 蜡烛：蜡面点缀黄水晶、虎眼石与桂花" loading="lazy"><img class="sticker" src="${P.abundance.label}" alt="" loading="lazy">`;
+  })();
 
   // split 2: day arc
   (() => {
@@ -244,7 +231,7 @@
       const p = P[id], [x, y] = pt(angs[i]), up = i === 1 || i === 2;
       const ty = up ? y - 62 : y + 58;
       nodes += `<circle cx="${x}" cy="${y}" r="36" fill="#fff" fill-opacity=".88" stroke="${p.c}" stroke-opacity=".4"/>
-        ${candleSVG(p, { lit: true, chips: 18, noWord: true, flameScale: 1.2, attrs: `x="${x - 23}" y="${y - 28}" width="46" height="56"` })}
+        <clipPath id="dc${i}"><circle cx="${x}" cy="${y}" r="33"/></clipPath><image href="${p.top}" x="${x - 33}" y="${y - 33}" width="66" height="66" clip-path="url(#dc${i})" preserveAspectRatio="xMidYMid slice"/>
         <text x="${x}" y="${ty}" text-anchor="middle" font-family="Noto Serif SC,serif" font-weight="600" font-size="14" fill="${p.c}">${p.when} · ${p.zh}</text>
         <text x="${x}" y="${ty + 17}" text-anchor="middle" font-family="Cormorant Garamond,serif" font-style="italic" font-size="13" fill="#6E5853">${p.en}</text>`;
     });
@@ -267,6 +254,7 @@
   $("#collGrid").innerHTML = PRODUCTS.map((p) => `
     <article class="card" style="--c:${p.c};--c-soft:${p.soft}">
       ${p.trial ? '<span class="badge">小杯试作</span>' : ""}
+      <div class="card-photo"><img src="${p.photo}" alt="${p.zh} ${p.en} 蜡烛" width="864" height="1152"></div>
       <img class="label-img" src="${p.label}" alt="${p.en} 杯底标签：${p.words}" width="92" height="92">
       <h3>${p.zh}</h3><p class="en">${p.en}</p>
       <p class="line">${p.line}</p>
@@ -281,19 +269,21 @@
   $$("[data-pick]").forEach((b) => b.addEventListener("click", () => { select(b.dataset.pick); $("#shop").scrollIntoView({ behavior: "smooth" }); }));
 
   /* ---------------- Buy box ---------------- */
-  const state = { pid: "harmony", size: "small", qty: 1, view: "front", tab: "notes" };
-  const VIEWS = [["front", "正面"], ["lit", "点燃"], ["top", "蜡面"], ["label", "杯底标签"]];
+  const state = { pid: "harmony", size: "small", qty: 1, view: "photo", tab: "notes" };
+  const VIEWS = [["photo", "产品照"], ["top", "蜡面细节"], ["front", "插画"], ["label", "杯底标签"]];
 
   function stageHTML(p, v) {
     if (v === "label") return `<img class="label-view" src="${p.label}" alt="${p.en} 杯底标签">`;
-    if (v === "top") return topSVG(p, { attrs: 'class="top-view"' });
+    if (v === "photo") return `<img class="photo-view" src="${p.photo}" alt="${p.zh} ${p.en} 蜡烛产品照">`;
+    if (v === "top") return `<img class="photo-view" src="${p.top}" alt="${p.zh} ${p.en} 蜡面细节：草本与水晶">`;
     return candleSVG(p, { lit: v === "lit", chips: 34, attrs: 'class="big-candle"' });
   }
   function renderGallery() {
     const p = P[state.pid], stage = $("#stage");
     stage.style.setProperty("--c", p.c); stage.style.setProperty("--c-soft", p.soft);
+    stage.classList.toggle("photo", state.view === "photo" || state.view === "top");
     stage.innerHTML = `<span class="tag">${p.zh} · ${p.en}</span>` + stageHTML(p, state.view);
-    $("#thumbs").innerHTML = VIEWS.map(([v, name]) => `<button role="tab" aria-selected="${v === state.view}" aria-label="${name}" data-view="${v}" style="background:${p.soft}">${v === "label" ? `<img src="${p.label}" alt="">` : v === "top" ? topSVG(p) : candleSVG(p, { lit: v === "lit", chips: 20 })}</button>`).join("");
+    $("#thumbs").innerHTML = VIEWS.map(([v, name]) => `<button role="tab" aria-selected="${v === state.view}" aria-label="${name}" data-view="${v}" style="background:${p.soft}">${v === "label" ? `<img src="${p.label}" alt="">` : v === "photo" ? `<img src="${p.photo}" alt="">` : v === "top" ? `<img src="${p.top}" alt="">` : candleSVG(p, { lit: true, chips: 20 })}</button>`).join("");
     $$("#thumbs [data-view]").forEach((b) => b.addEventListener("click", () => { state.view = b.dataset.view; renderGallery(); }));
   }
   function renderTab() {
@@ -331,7 +321,7 @@
     $("#pQuote").innerHTML = `${p.quote[0]}<br>${p.quote[1]}<small>${p.gua}</small>`;
     renderTab();
   }
-  function select(id) { state.pid = id; state.view = "front"; renderGallery(); renderBuy(); }
+  function select(id) { state.pid = id; state.view = "photo"; renderGallery(); renderBuy(); }
   $$(".tab-head button").forEach((b) => b.addEventListener("click", () => { state.tab = b.dataset.tab; renderTab(); }));
   const qtyInput = $("#qty");
   const setQty = (n) => { state.qty = Math.max(1, Math.min(20, n || 1)); qtyInput.value = state.qty; };
@@ -345,7 +335,7 @@
   (() => {
     const full = priceOf("small") * PRODUCTS.length, sp = CFG.setPrice || full;
     $("#setCard").innerHTML = `
-      <div class="set-art">${PRODUCTS.map((p) => candleSVG(p, { chips: 16, noWord: true })).join("")}</div>
+      <div class="set-art">${PRODUCTS.map((p) => `<img src="${p.top}" alt="${p.zh}" loading="lazy">`).join("")}</div>
       <div><h3>四款小杯组合 <small>The Discovery Set</small></h3>
       <p>清净、晚安、丰盛、聚神各一杯（小杯 55 g）。一次认识四种香气与能量，也适合作为礼物。</p></div>
       <div class="set-buy"><p>${sp < full ? `<span class="set-was">${money(full)}</span>` : ""}<span class="set-price">${money(sp)}</span></p>
@@ -389,7 +379,7 @@
   const itemPrice = (it) => (it.pid === "set" ? (CFG.setPrice || priceOf("small") * 4) : priceOf(it.size));
   const itemName = (it) => (it.pid === "set" ? "四款小杯组合" : `${P[it.pid].zh} ${P[it.pid].en}`);
   const itemSub = (it) => (it.pid === "set" ? "清净 · 晚安 · 丰盛 · 聚神 各 55 g" : `${SIZES[it.size].zh} ${SIZES[it.size].g}`);
-  const itemThumb = (it) => (it.pid === "set" ? topSVG(P.harmony) : candleSVG(P[it.pid], { chips: 14, noWord: true }));
+  const itemThumb = (it) => (it.pid === "set" ? PRODUCTS.map((p) => `<img src="${p.top}" alt="">`).join("") : `<img src="${P[it.pid].top}" alt="">`);
   const subtotal = () => cart.reduce((s, it) => s + itemPrice(it) * it.qty, 0);
   const count = () => cart.reduce((s, it) => s + it.qty, 0);
 
@@ -410,7 +400,7 @@
     }
     body.innerHTML = cart.map((it, i) => {
       const p = it.pid === "set" ? { soft: "#FAF1E5" } : P[it.pid];
-      return `<div class="line-item"><div class="thumb" style="--c-soft:${p.soft}">${itemThumb(it)}</div>
+      return `<div class="line-item"><div class="thumb${it.pid === "set" ? " grid" : ""}" style="--c-soft:${p.soft}">${itemThumb(it)}</div>
         <div><b>${itemName(it)}</b><small>${itemSub(it)} · ${money(itemPrice(it))}</small>
         <span class="mini-qty"><button aria-label="减少" data-dec="${i}">−</button><span>${it.qty}</span><button aria-label="增加" data-inc="${i}">+</button></span></div>
         <div class="lp">${money(itemPrice(it) * it.qty)}<button class="rm" data-rm="${i}">移除</button></div></div>`;
@@ -469,7 +459,7 @@
           <button class="btn btn-dark wide" type="submit">提交订单</button>
         </form>
         <aside class="co-summary"><h4>订单明细</h4>
-          ${cart.map((it) => { const p = it.pid === "set" ? { soft: "#FAF1E5" } : P[it.pid]; return `<div class="line-item"><div class="thumb" style="--c-soft:${p.soft}">${itemThumb(it)}</div><div><b>${itemName(it)}</b><small>${itemSub(it)} × ${it.qty}</small></div><div class="lp">${money(itemPrice(it) * it.qty)}</div></div>`; }).join("")}
+          ${cart.map((it) => { const p = it.pid === "set" ? { soft: "#FAF1E5" } : P[it.pid]; return `<div class="line-item"><div class="thumb${it.pid === "set" ? " grid" : ""}" style="--c-soft:${p.soft}">${itemThumb(it)}</div><div><b>${itemName(it)}</b><small>${itemSub(it)} × ${it.qty}</small></div><div class="lp">${money(itemPrice(it) * it.qty)}</div></div>`; }).join("")}
           <div class="sum-row total" style="margin-top:12px"><span>小计</span><span>${money(subtotal())}</span></div>
           <p class="fine">运费将依地址在确认订单时告知。所有蜡烛均为手工小批量制作，确认订单后安排出货。</p>
         </aside>

@@ -29,3 +29,4 @@ Product copy (herbs, notes, crystals, quotes) is in the `PRODUCTS` list at the t
 - `styles.css`: layout and the colour palette from the candle sheet (rose `#985C70`, lavender `#74618C`, amber `#9B6625`, teal `#416F64`, cream `#F0EBE4`)
 - `app.js`: product data, candle illustrations (drawn in SVG), cart, checkout and order lookup
 - `assets/labels/`: the 45 mm cup-bottom label artwork
+- `assets/photos/`: product photos (placeholders). Replace `harmony.jpg`, `rest.jpg`, `abundance.jpg` and `focus.jpg` with real photos, plus the `-top.jpg` close-ups, keeping the same file names
