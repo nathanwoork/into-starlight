@@ -5,14 +5,16 @@
 window.SHOP_CONFIG = {
   currency: "RM",
 
-  // Prices per candle (placeholder figures — set your real prices here)
+  // Prices per candle
   prices: {
-    small: 39,   // 小杯 55 g
-    large: 79    // 大杯 140 g
+    small: 139,  // 小杯 55 g
+    large: 189   // 大杯 140 g
   },
 
-  // Discovery set: one small cup of each of the four scents
-  setPrice: 139,
+  // Discovery set: one small cup of each of the four series.
+  // Leave as null to charge the full price of four small cups (4 × small);
+  // set a number (e.g. 499) to offer the set at a lower price.
+  setPrice: null,
 
   // Orders are sent to this WhatsApp number when the shopper taps "Send".
   // Use country code + number, digits only, e.g. "60123456789".
@@ -23,5 +25,6 @@ window.SHOP_CONFIG = {
   email: "",
   instagram: "",   // handle without @, e.g. "intostarlight"
 
-  announcement: "一烛一卦，一念一境"
+  announcement: "一烛一卦，一念一境",
+  announcementEn: "One candle, one hexagram. One thought, one world."
 };

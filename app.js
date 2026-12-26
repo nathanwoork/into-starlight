@@ -5,6 +5,16 @@
   const CUR = CFG.currency || "RM";
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  let LANG = (() => {
+    try {
+      const q = new URLSearchParams(location.search).get("lang");
+      if (q === "en" || q === "zh") return q;
+      return localStorage.getItem("is_lang") || "zh";
+    } catch (e) { return "zh"; }
+  })();
+  const T = (zh, en) => (LANG === "en" ? en : zh);
+  const F = (p, k) => (LANG === "en" && p.en_ && p.en_[k] !== undefined ? p.en_[k] : p[k]);
+  const fullName = (p) => T(`${p.zh} ${p.en}`, p.en);
   const money = (n) => `${CUR} ${Number(n).toFixed(Number.isInteger(n) ? 0 : 2)}`;
 
   /* ---------------- Product data (from the candle sheet) ---------------- */
@@ -19,6 +29,14 @@
       scent: "薰衣草的柔和花香，轻轻绕在雪松与檀香的木香里。",
       herbs: ["艾草", "玫瑰", "岩兰草", "甘草"],
       intro: "安顿空间",
+      en_: {
+        gua: "Tai · Peace (Earth over Heaven)", guaQuote: "Heaven and earth unite: Peace.",
+        lines: ["Earth and heaven in harmony; the space made clear.", "Herbs keep you company, a protection that moves from the outside in."],
+        intents: ["Purify the space, ease unease.", "Guard your corner of the world; let the heart rest.", "Let love grow, and learn to accept."],
+        wish: "May you, in this quiet space, feel the comfort of being protected, and let love and acceptance grow naturally within, returning to your inner balance and harmony.",
+        scent: "The soft floral note of lavender, curling gently through the woods of cedar and sandalwood.",
+        herbs: ["Mugwort", "Rose", "Vetiver", "Licorice root"]
+      },
       chips: ["#A57CC0", "#86C2A2", "#ECE6F2", "#D597A9", "#F0CF77", "#92B8DB", "#DB8C7D"],
       herbsC: ["#7C8B4E", "#C25A70", "#A8946A", "#E39A52"]
     },
@@ -33,6 +51,15 @@
       herbs: ["薰衣草", "洋甘菊", "岩兰草"],
       note: "请在睡前熄灭蜡烛。",
       intro: "静养身心",
+      en_: {
+        gua: "Fu · Return (Earth over Thunder)", guaQuote: "Thunder within the earth: Return.",
+        lines: ["One yang line returns; the night nourishes its roots.", "Herbs keep you company, a passage from release to stillness."],
+        intents: ["Relax body and mind, ease unease.", "Feel steady, gently soothed.", "Settle the spirit, and drift into sleep."],
+        wish: "May you, in soft candlelight and the comfort of herbs, set down the day's weariness and the worries you carry, sink into deep sleep in peace and quiet, and greet tomorrow renewed.",
+        scent: "Lavender woven with neroli; beneath warm cedar, a faint breath of earth.",
+        herbs: ["Lavender", "Chamomile", "Vetiver"],
+        note: "Please put the candle out before you sleep."
+      },
       chips: ["#8E6BB4", "#B79DD3", "#2F4C9F", "#3F60BC", "#CDBDE3", "#6E55A0"],
       herbsC: ["#8C78B8", "#E7CF84", "#D98A3D", "#B5876B"]
     },
@@ -46,6 +73,14 @@
       scent: "柠檬的明亮衬着迷迭香的清新，一丝薄荷微凉，落在沉静的木香里。",
       herbs: ["迷迭香", "岩兰草", "广藿香"],
       intro: "凝聚心神",
+      en_: {
+        gua: "Gen · Keeping Still (Mountain over Mountain)", guaQuote: "Mountains joined: Keeping Still.",
+        lines: ["Still as the mountain, the mind settles and the spirit gathers.", "Herbs keep you company, a strength that turns stillness into clarity."],
+        intents: ["Cut through distraction, gather your mind.", "Wake the mind, stay with the present.", "Steady your thoughts; let clarity come from within."],
+        wish: "May you find, amid the busyness of daily life, a mountain-like calm, so your thoughts grow clearer as they settle, and your inner intuition rises naturally.",
+        scent: "Bright lemon against fresh rosemary, a cool touch of mint, settling into quiet woods.",
+        herbs: ["Rosemary", "Vetiver", "Patchouli"]
+      },
       chips: ["#8DCBB3", "#B79CD8", "#E5F1EC", "#73A9CB", "#A07FC2", "#5FAE95"],
       herbsC: ["#6E8B4E", "#8A6A45", "#A7B86A", "#B5876B"]
     },
@@ -59,20 +94,28 @@
       scent: "佛手柑为沉稳的雪松添了一抹明亮，檀香与岩兰草留下温润的余韵。",
       herbs: ["桂花", "迷迭香", "岩兰草"],
       intro: "走向丰盛",
+      en_: {
+        gua: "Da You · Great Possession (Fire over Heaven)", guaQuote: "Fire in the heavens: Great Possession.",
+        lines: ["Like the sun at its height, its light falls on all things.", "Three herbs, three blessings."],
+        intents: ["Make good connections, welcome opportunity.", "Think clearly, choose wisely.", "Let wealth take root, and abundance last."],
+        wish: "May you meet opportunity in the people you encounter, see your direction clearly among many choices, and may every fortune earned through your work take root, grow and last.",
+        scent: "Bergamot lends a touch of brightness to steady cedar; sandalwood and vetiver leave a warm, gentle finish.",
+        herbs: ["Osmanthus", "Rosemary", "Vetiver"]
+      },
       chips: ["#E8B544", "#F4D47F", "#7B4A21", "#5B3517", "#F8E8B4", "#A5652B"],
       herbsC: ["#E9A23B", "#6E8B4E", "#C98A3A", "#B5876B"]
     }
   ];
   // Hexagram glyph: lines listed top to bottom, 1 = solid (阳), 0 = broken (阴)
-  const guaSVG = (p, w = 72) => `<svg class="gua" viewBox="0 0 72 60" width="${w}" aria-label="${p.gua}卦" role="img">${p.guaLines.map((l, i) => {
+  const guaSVG = (p, w = 72) => `<svg class="gua" viewBox="0 0 72 60" width="${w}" aria-label="${F(p, "gua")}" role="img">${p.guaLines.map((l, i) => {
     const y = i * 10 + 1;
     return l ? `<rect x="0" y="${y}" width="72" height="5.5" fill="${p.c}"/>` : `<rect x="0" y="${y}" width="31" height="5.5" fill="${p.c}"/><rect x="41" y="${y}" width="31" height="5.5" fill="${p.c}"/>`;
   }).join("")}</svg>`;
   PRODUCTS.forEach((p) => { p.photo = `assets/photos/${p.id}.jpg`; p.top = `assets/photos/${p.id}-top.jpg`; });
   const P = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]));
   const SIZES = {
-    small: { zh: "小杯", g: "55 g", note: "初次尝试 · 送礼 · 小空间" },
-    large: { zh: "大杯", g: "140 g", note: "日常长期使用 · 客厅卧室" }
+    small: { zh: "小杯", en: "Small", g: "55 g", note: "初次尝试 · 送礼 · 小空间", noteEn: "First try · gifts · small spaces" },
+    large: { zh: "大杯", en: "Large", g: "140 g", note: "日常长期使用 · 客厅卧室", noteEn: "Everyday use · living room & bedroom" }
   };
   const priceOf = (size) => (CFG.prices || {})[size] || 0;
   const sizesFor = (p) => (p.trial ? ["small"] : ["small", "large"]);
@@ -200,7 +243,6 @@
   $$("[data-logo]").forEach((el) => (el.innerHTML = logoSVG()));
   fillIcons();
   $("#year").textContent = new Date().getFullYear();
-  if (CFG.announcement) $("#announceText").textContent = CFG.announcement;
 
   // hero sparkle stars
   (() => {
@@ -219,79 +261,81 @@
   (() => {
     const m = $("#splitCandle");
     m.classList.remove("media-cream"); m.classList.add("photo");
-    m.innerHTML = `<img src="${P.abundance.photo}" alt="丰盛 Abundance 蜡烛：蜡面点缀黄水晶、虎眼石与桂花" loading="lazy"><img class="sticker" src="${P.abundance.label}" alt="" loading="lazy">`;
+    m.innerHTML = `<img src="${P.abundance.photo}" alt="丰盛 Abundance" loading="lazy"><img class="sticker" src="${P.abundance.label}" alt="" loading="lazy">`;
   })();
 
   // collection: tabs + cards
-  $("#collTabs").innerHTML = PRODUCTS.map((p) => `<a href="#s-${p.id}" style="--c:${p.c}">${p.zh}</a>`).join("");
-  $("#collGrid").innerHTML = PRODUCTS.map((p) => `
-    <article class="card" id="s-${p.id}" style="--c:${p.c};--c-soft:${p.soft}">
-      ${p.trial ? '<span class="badge">小杯试作</span>' : ""}
+  function renderCollection() {
+    $("#collTabs").innerHTML = PRODUCTS.map((p) => `<a href="#s-${p.id}" style="--c:${p.c}">${T(p.zh, p.en)}</a>`).join("");
+    $("#collGrid").innerHTML = PRODUCTS.map((p) => `
+    <article class="card reveal in" id="s-${p.id}" style="--c:${p.c};--c-soft:${p.soft}">
+      ${p.trial ? `<span class="badge">${T("小杯试作", "Small-cup trial")}</span>` : ""}
       ${guaSVG(p)}
-      <h3>${p.zh} <em>${p.en}</em></h3>
-      <p class="gua-line">${p.gua}<span>「${p.guaQuote}」</span></p>
-      <p class="c-lines">${p.lines.join("<br>")}</p>
+      <h3>${T(`${p.zh} <em>${p.en}</em>`, `${p.en} <em>${p.zh}</em>`)}</h3>
+      <p class="gua-line">${F(p, "gua")}<span>${T(`「${p.guaQuote}」`, `“${F(p, "guaQuote")}”`)}</span></p>
+      <p class="c-lines">${F(p, "lines").join("<br>")}</p>
       <hr>
-      <p class="c-intents">${p.intents.join("<br>")}</p>
+      <p class="c-intents">${F(p, "intents").join("<br>")}</p>
       <hr>
-      <p class="c-wish">${p.wish}</p>
+      <p class="c-wish">${F(p, "wish")}</p>
       <hr>
-      <dl class="c-facts"><dt>香气印象</dt><dd>${p.scent}</dd><dt>选用草本</dt><dd>${p.herbs.join("、")}</dd></dl>
-      ${p.note ? `<p class="c-note">${p.note}</p>` : ""}
-      <button class="pick" data-pick="${p.id}">选购${p.zh} · ${money(priceOf("small"))} 起</button>
+      <dl class="c-facts"><dt>${T("香气印象", "Scent impression")}</dt><dd>${F(p, "scent")}</dd><dt>${T("选用草本", "Herbs used")}</dt><dd>${F(p, "herbs").join(T("、", ", "))}</dd></dl>
+      ${p.note ? `<p class="c-note">${F(p, "note")}</p>` : ""}
+      <button class="pick" data-pick="${p.id}">${T(`选购${p.zh}`, `Shop ${p.en}`)} · ${T(`${money(priceOf("small"))} 起`, `from ${money(priceOf("small"))}`)}</button>
     </article>`).join("");
-  $$("[data-pick]").forEach((b) => b.addEventListener("click", () => { select(b.dataset.pick); $("#shop").scrollIntoView({ behavior: "smooth" }); }));
+    $$("[data-pick]").forEach((b) => b.addEventListener("click", () => { select(b.dataset.pick); $("#shop").scrollIntoView({ behavior: "smooth" }); }));
+  }
 
   /* ---------------- Buy box ---------------- */
   const state = { pid: "harmony", size: "small", qty: 1, view: "photo", tab: "scent" };
-  const VIEWS = [["photo", "产品照"], ["top", "蜡面细节"], ["front", "插画"], ["label", "杯底标签"]];
+  const VIEWS = [["photo", "产品照", "Photo"], ["top", "蜡面细节", "Wax top"], ["front", "插画", "Illustration"], ["label", "杯底标签", "Label"]];
 
   function stageHTML(p, v) {
-    if (v === "label") return `<img class="label-view" src="${p.label}" alt="${p.en} 杯底标签">`;
-    if (v === "photo") return `<img class="photo-view" src="${p.photo}" alt="${p.zh} ${p.en} 蜡烛产品照">`;
-    if (v === "top") return `<img class="photo-view" src="${p.top}" alt="${p.zh} ${p.en} 蜡面细节：草本与水晶">`;
+    if (v === "label") return `<img class="label-view" src="${p.label}" alt="${p.en} label">`;
+    if (v === "photo") return `<img class="photo-view" src="${p.photo}" alt="${fullName(p)}">`;
+    if (v === "top") return `<img class="photo-view" src="${p.top}" alt="${fullName(p)} · ${T("蜡面细节", "wax top")}">`;
     return candleSVG(p, { lit: v === "lit", chips: 34, attrs: 'class="big-candle"' });
   }
   function renderGallery() {
     const p = P[state.pid], stage = $("#stage");
     stage.style.setProperty("--c", p.c); stage.style.setProperty("--c-soft", p.soft);
     stage.classList.toggle("photo", state.view === "photo" || state.view === "top");
-    stage.innerHTML = `<span class="tag">${p.zh} · ${p.en}</span>` + stageHTML(p, state.view);
-    $("#thumbs").innerHTML = VIEWS.map(([v, name]) => `<button role="tab" aria-selected="${v === state.view}" aria-label="${name}" data-view="${v}" style="background:${p.soft}">${v === "label" ? `<img src="${p.label}" alt="">` : v === "photo" ? `<img src="${p.photo}" alt="">` : v === "top" ? `<img src="${p.top}" alt="">` : candleSVG(p, { lit: true, chips: 20 })}</button>`).join("");
+    stage.innerHTML = `<span class="tag">${T(`${p.zh} · ${p.en}`, p.en)}</span>` + stageHTML(p, state.view);
+    $("#thumbs").innerHTML = VIEWS.map(([v, zh, en]) => `<button role="tab" aria-selected="${v === state.view}" aria-label="${T(zh, en)}" data-view="${v}" style="background:${p.soft}">${v === "label" ? `<img src="${p.label}" alt="">` : v === "photo" ? `<img src="${p.photo}" alt="">` : v === "top" ? `<img src="${p.top}" alt="">` : candleSVG(p, { lit: true, chips: 20 })}</button>`).join("");
     $$("#thumbs [data-view]").forEach((b) => b.addEventListener("click", () => { state.view = b.dataset.view; renderGallery(); }));
   }
   function renderTab() {
     const p = P[state.pid];
     $$(".tab-head button").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
     let h = "";
-    if (state.tab === "scent") h = `<p class="who">${p.scent}</p>`;
-    if (state.tab === "herbs") h = p.herbs.map((n) => `<div class="note-row"><span class="dot"></span><span><b>${n}</b></span><span></span></div>`).join("");
-    if (state.tab === "gua") h = `<div class="gua-tab">${guaSVG(p, 54)}<p class="who"><b>${p.gua}</b>「${p.guaQuote}」<br>${p.lines.join("<br>")}</p></div>`;
+    if (state.tab === "scent") h = `<p class="who">${F(p, "scent")}</p>`;
+    if (state.tab === "herbs") h = F(p, "herbs").map((n) => `<div class="note-row"><span class="dot"></span><span><b>${n}</b></span><span></span></div>`).join("");
+    if (state.tab === "gua") h = `<div class="gua-tab">${guaSVG(p, 54)}<p class="who"><b>${F(p, "gua")}</b>${T(`「${p.guaQuote}」`, `“${F(p, "guaQuote")}”`)}<br>${F(p, "lines").join("<br>")}</p></div>`;
     $("#tabBody").innerHTML = h;
   }
   function renderBuy() {
     const p = P[state.pid], box = $(".buybox");
     if (!sizesFor(p).includes(state.size)) state.size = "small";
     box.style.setProperty("--pc", p.c); box.style.setProperty("--pc-soft", p.soft);
-    $("#pCode").innerHTML = `${guaSVG(p, 22)}${p.gua}　「${p.guaQuote}」`;
-    $("#pTrial").hidden = !p.trial;
-    $("#pZh").textContent = p.zh; $("#pEn").textContent = p.en;
+    $("#pCode").innerHTML = `${guaSVG(p, 22)}${F(p, "gua")}　${T(`「${p.guaQuote}」`, `“${F(p, "guaQuote")}”`)}`;
+    $("#pTrial").hidden = !p.trial; $("#pTrial").textContent = T("小杯试作", "Small-cup trial");
+    $("#pZh").textContent = T(p.zh, p.en); $("#pEn").textContent = T(p.en, p.zh);
     $("#pPrice").textContent = money(priceOf(state.size));
-    $("#pPriceNote").textContent = `${SIZES[state.size].zh} ${SIZES[state.size].g}`;
-    $("#pTagline").textContent = p.lines[0];
-    $("#pBullets").innerHTML = p.intents.map((t) => `<li>${t}</li>`).join("");
-    $("#scentName").textContent = `${p.zh} ${p.en}`;
-    $("#swatches").innerHTML = PRODUCTS.map((q) => `<button class="swatch" role="radio" aria-checked="${q.id === p.id}" aria-label="${q.zh} ${q.en}" style="--c:${q.c};--c-soft:${q.soft}" data-scent="${q.id}"><span>${q.zh}</span></button>`).join("");
+    $("#pPriceNote").textContent = `${T(SIZES[state.size].zh, SIZES[state.size].en)} ${SIZES[state.size].g}`;
+    $("#pTagline").textContent = F(p, "lines")[0];
+    $("#pBullets").innerHTML = F(p, "intents").map((t) => `<li>${t}</li>`).join("");
+    $("#scentName").textContent = fullName(p);
+    $("#swatches").innerHTML = PRODUCTS.map((q) => `<button class="swatch" role="radio" aria-checked="${q.id === p.id}" aria-label="${fullName(q)}" style="--c:${q.c};--c-soft:${q.soft}" data-scent="${q.id}"><span>${T(q.zh, q.en)}</span></button>`).join("");
     $$("[data-scent]").forEach((b) => b.addEventListener("click", () => select(b.dataset.scent)));
     $("#sizes").innerHTML = Object.entries(SIZES).map(([k, s]) => {
       const off = !sizesFor(p).includes(k);
       return `<button class="size" role="radio" aria-checked="${k === state.size}" data-size="${k}" ${off ? "disabled" : ""}>
-        ${k === "large" && !off ? '<span class="flag">更耐用</span>' : ""}
-        <span class="radio"></span><span><b>${s.zh} · ${s.g}</b><small>${off ? "聚神目前为小杯试作，大杯即将推出" : s.note}</small></span>
+        ${k === "large" && !off ? `<span class="flag">${T("更耐用", "Lasts longer")}</span>` : ""}
+        <span class="radio"></span><span><b>${T(s.zh, s.en)} · ${s.g}</b><small>${off ? T("聚神目前为小杯试作，大杯即将推出", "Focus is a small-cup trial for now; the large cup is coming soon") : T(s.note, s.noteEn)}</small></span>
         <span class="sp">${off ? "—" : money(priceOf(k))}</span></button>`;
     }).join("");
     $$("[data-size]").forEach((b) => b.addEventListener("click", () => { if (b.disabled) return; state.size = b.dataset.size; renderBuy(); }));
-    $("#pQuote").innerHTML = `${p.wish}${p.note ? `<small>${p.note}</small>` : ""}`;
+    $("#pQuote").innerHTML = `${F(p, "wish")}${p.note ? `<small>${F(p, "note")}</small>` : ""}`;
     renderTab();
   }
   function select(id) { state.pid = id; state.view = "photo"; renderGallery(); renderBuy(); }
@@ -301,38 +345,47 @@
   $("#qMinus").addEventListener("click", () => setQty(state.qty - 1));
   $("#qPlus").addEventListener("click", () => setQty(state.qty + 1));
   qtyInput.addEventListener("change", () => setQty(parseInt(qtyInput.value, 10)));
-  $("#addCart").addEventListener("click", () => { addToCart(state.pid, state.size, state.qty); toast(`已加入购物车 · ${P[state.pid].zh} ${SIZES[state.size].zh} × ${state.qty}`); });
+  $("#addCart").addEventListener("click", () => { addToCart(state.pid, state.size, state.qty); toast(`${T("已加入购物车", "Added to cart")} · ${fullName(P[state.pid])} ${T(SIZES[state.size].zh, SIZES[state.size].en)} × ${state.qty}`); });
   $("#buyNow").addEventListener("click", () => { addToCart(state.pid, state.size, state.qty, true); openCheckout(); });
 
   // Discovery set
-  (() => {
+  function renderSet() {
     const full = priceOf("small") * PRODUCTS.length, sp = CFG.setPrice || full;
     $("#setCard").innerHTML = `
-      <div class="set-art">${PRODUCTS.map((p) => `<img src="${p.top}" alt="${p.zh}">`).join("")}</div>
-      <div><h3>四大系列小杯组合 <small>The Discovery Set</small></h3>
-      <p>清静、晚安、聚神、丰盛各一杯（小杯 55 g）。送给自己，也送给心中惦念的人。</p></div>
+      <div class="set-art">${PRODUCTS.map((p) => `<img src="${p.top}" alt="${fullName(p)}">`).join("")}</div>
+      <div><h3>${T("四大系列小杯组合 <small>The Discovery Set</small>", "The Discovery Set <small>四大系列小杯组合</small>")}</h3>
+      <p>${T("清静、晚安、聚神、丰盛各一杯（小杯 55 g）。送给自己，也送给心中惦念的人。", "One small cup (55 g) each of Harmony, Rest, Focus and Abundance. For yourself, and for the people you hold dear.")}</p></div>
       <div class="set-buy"><p>${sp < full ? `<span class="set-was">${money(full)}</span>` : ""}<span class="set-price">${money(sp)}</span></p>
-      <button class="btn btn-dark" id="addSet" style="margin-top:8px">加入购物车</button></div>`;
-    $("#addSet").addEventListener("click", () => { addToCart("set", "small", 1); toast("已加入购物车 · 四大系列小杯组合"); });
-  })();
+      <button class="btn btn-dark" id="addSet" style="margin-top:8px">${T("加入购物车", "Add to cart")}</button></div>`;
+    $("#addSet").addEventListener("click", () => { addToCart("set", "small", 1); toast(T("已加入购物车 · 四大系列小杯组合", "Added to cart · The Discovery Set")); });
+  }
 
   /* ---------------- FAQ ---------------- */
   const FAQ = [
-    ["什么是药材能量蜡烛？", "融合东方中草药智慧与西方植物精油，以天然大豆蜡为载体，结合水晶的传统能量寓意，融入《易经》的卦象与哲理。在烛光、草本与香气的相互呼应中，营造一个调频、转念与自我疗愈的空间。"],
-    ["四大系列该怎么选？", "清静（地天泰）安顿空间；晚安（地雷复）静养身心；聚神（艮为山）凝聚心神；丰盛（火天大有）走向丰盛。循着古老的东方智慧，寻找此刻与你心境相应的那一盏烛光。"],
-    ["小杯和大杯有什么不同？", "小杯 55 g，大杯 140 g。聚神 Focus 目前为小杯试作款。"],
-    ["点燃时要注意什么？", "第一次点燃时，请让表面的蜡完全融化至杯缘再熄灭。每次点燃前把烛芯修剪至约 5 mm。蜡面的草本或水晶若靠近火焰，请先用镊子轻轻移开。请勿让蜡烛在无人看管时燃烧，并远离儿童、宠物及易燃物。晚安系列请在睡前熄灭蜡烛。"],
-    ["如何下单与付款？", "选好系列和尺寸后加入购物车，填写联系方式与地址并提交。我们会通过 WhatsApp 与你确认订单、运费与付款方式。"],
-    ["可以作为礼物吗？", "一盏烛光，一份祝愿。送给自己，也送给心中惦念的人。下单时可在备注中写下送礼需求，我们会在确认订单时与你沟通。"],
-    ["香气与卦象寓意", "香气描述为主观印象。草本与卦象承载传统寓意与美好祝愿，个人感受因人而异。"]
+    ["什么是药材能量蜡烛？", "融合东方中草药智慧与西方植物精油，以天然大豆蜡为载体，结合水晶的传统能量寓意，融入《易经》的卦象与哲理。在烛光、草本与香气的相互呼应中，营造一个调频、转念与自我疗愈的空间。",
+      "What is a herbal energy candle?", "It brings together the wisdom of Eastern herbal medicine and Western plant essential oils, carried in natural soy wax, joined with the traditional meanings of crystals and the hexagrams and philosophy of the I Ching. Where candlelight, herbs and fragrance answer one another, it creates a space to retune, shift your mindset and heal yourself."],
+    ["四大系列该怎么选？", "清静（地天泰）安顿空间；晚安（地雷复）静养身心；聚神（艮为山）凝聚心神；丰盛（火天大有）走向丰盛。循着古老的东方智慧，寻找此刻与你心境相应的那一盏烛光。",
+      "How do I choose between the four series?", "Harmony (Tai · Peace) settles your space; Rest (Fu · Return) rests body and mind; Focus (Gen · Keeping Still) gathers your focus; Abundance (Da You · Great Possession) walks you toward abundance. Following ancient Eastern wisdom, find the candlelight that answers your state of mind right now."],
+    ["小杯和大杯有什么不同？", "小杯 55 g，大杯 140 g。聚神 Focus 目前为小杯试作款。",
+      "What’s the difference between small and large?", "The small cup holds 55 g and the large cup 140 g. Focus is a small-cup trial for now."],
+    ["点燃时要注意什么？", "第一次点燃时，请让表面的蜡完全融化至杯缘再熄灭。每次点燃前把烛芯修剪至约 5 mm。蜡面的草本或水晶若靠近火焰，请先用镊子轻轻移开。请勿让蜡烛在无人看管时燃烧，并远离儿童、宠物及易燃物。晚安系列请在睡前熄灭蜡烛。",
+      "What should I know when lighting it?", "On the first burn, let the top layer of wax melt all the way to the edge before putting it out. Trim the wick to about 5 mm before each lighting. If herbs or crystals on the wax drift close to the flame, move them away gently with tweezers first. Never leave a burning candle unattended, and keep it away from children, pets and anything flammable. Please put the Rest candle out before you sleep."],
+    ["如何下单与付款？", "选好系列和尺寸后加入购物车，填写联系方式与地址并提交。我们会通过 WhatsApp 与你确认订单、运费与付款方式。",
+      "How do I order and pay?", "Choose a series and size, add it to your cart, then fill in your contact details and address and submit. We’ll confirm your order, shipping and payment with you on WhatsApp."],
+    ["可以作为礼物吗？", "一盏烛光，一份祝愿。送给自己，也送给心中惦念的人。下单时可在备注中写下送礼需求，我们会在确认订单时与你沟通。",
+      "Can I send one as a gift?", "One candle, one wish. For yourself, and for the people you hold dear. Add your gift request in the order notes and we’ll talk it through when we confirm your order."],
+    ["香气与卦象寓意", "香气描述为主观印象。草本与卦象承载传统寓意与美好祝愿，个人感受因人而异。",
+      "About scents and hexagram meanings", "Scent descriptions are subjective impressions. The herbs and hexagrams carry traditional meanings and good wishes; each person’s experience is their own."]
   ];
-  $("#faqList").innerHTML = FAQ.map(([q, a], i) => `
-    <div class="qa"><button aria-expanded="false" aria-controls="ans${i}"><span class="qmark">?</span>${q}<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
-    <div class="ans" id="ans${i}" role="region"><div>${a}</div></div></div>`).join("");
-  $$(".qa button").forEach((b) => b.addEventListener("click", () => {
-    const qa = b.parentElement, open = !qa.classList.contains("open");
-    qa.classList.toggle("open", open); b.setAttribute("aria-expanded", open);
-  }));
+  function renderFAQ() {
+    $("#faqList").innerHTML = FAQ.map(([qz, az, qe, ae], i) => `
+    <div class="qa"><button aria-expanded="false" aria-controls="ans${i}"><span class="qmark">?</span>${T(qz, qe)}<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="ans" id="ans${i}" role="region"><div>${T(az, ae)}</div></div></div>`).join("");
+    $$(".qa button").forEach((b) => b.addEventListener("click", () => {
+      const qa = b.parentElement, open = !qa.classList.contains("open");
+      qa.classList.toggle("open", open); b.setAttribute("aria-expanded", open);
+    }));
+  }
 
   // Footer contact
   (() => {
@@ -350,8 +403,8 @@
   };
   let cart = store.get("is_cart", []);
   const itemPrice = (it) => (it.pid === "set" ? (CFG.setPrice || priceOf("small") * 4) : priceOf(it.size));
-  const itemName = (it) => (it.pid === "set" ? "四大系列小杯组合" : `${P[it.pid].zh} ${P[it.pid].en}`);
-  const itemSub = (it) => (it.pid === "set" ? "清静 · 晚安 · 聚神 · 丰盛 各 55 g" : `${SIZES[it.size].zh} ${SIZES[it.size].g}`);
+  const itemName = (it) => (it.pid === "set" ? T("四大系列小杯组合", "The Discovery Set") : fullName(P[it.pid]));
+  const itemSub = (it) => (it.pid === "set" ? T("清静 · 晚安 · 聚神 · 丰盛 各 55 g", "Harmony · Rest · Focus · Abundance, 55 g each") : `${T(SIZES[it.size].zh, SIZES[it.size].en)} ${SIZES[it.size].g}`);
   const itemThumb = (it) => (it.pid === "set" ? PRODUCTS.map((p) => `<img src="${p.top}" alt="">`).join("") : `<img src="${P[it.pid].top}" alt="">`);
   const subtotal = () => cart.reduce((s, it) => s + itemPrice(it) * it.qty, 0);
   const count = () => cart.reduce((s, it) => s + it.qty, 0);
@@ -368,20 +421,20 @@
     cc.hidden = n === 0; cc.textContent = n;
     const body = $("#cartBody"), foot = $("#cartFoot");
     if (!cart.length) {
-      body.innerHTML = `<div class="empty"><svg viewBox="0 0 64 64"><path d="M14 24h36l-3 32H17z"/><path d="M24 24v-5a8 8 0 0 1 16 0v5"/></svg>购物车还是空的<br><a href="#shop" data-close style="color:var(--rose);text-decoration:underline">去挑一款蜡烛</a></div>`;
+      body.innerHTML = `<div class="empty"><svg viewBox="0 0 64 64"><path d="M14 24h36l-3 32H17z"/><path d="M24 24v-5a8 8 0 0 1 16 0v5"/></svg>${T("购物车还是空的", "Your cart is empty")}<br><a href="#shop" data-close style="color:var(--rose);text-decoration:underline">${T("去挑一款蜡烛", "Find a candle")}</a></div>`;
       foot.innerHTML = ""; bindClose(body); return;
     }
     body.innerHTML = cart.map((it, i) => {
       const p = it.pid === "set" ? { soft: "#FAF1E5" } : P[it.pid];
       return `<div class="line-item"><div class="thumb${it.pid === "set" ? " grid" : ""}" style="--c-soft:${p.soft}">${itemThumb(it)}</div>
         <div><b>${itemName(it)}</b><small>${itemSub(it)} · ${money(itemPrice(it))}</small>
-        <span class="mini-qty"><button aria-label="减少" data-dec="${i}">−</button><span>${it.qty}</span><button aria-label="增加" data-inc="${i}">+</button></span></div>
-        <div class="lp">${money(itemPrice(it) * it.qty)}<button class="rm" data-rm="${i}">移除</button></div></div>`;
+        <span class="mini-qty"><button aria-label="${T("减少", "Decrease")}" data-dec="${i}">−</button><span>${it.qty}</span><button aria-label="${T("增加", "Increase")}" data-inc="${i}">+</button></span></div>
+        <div class="lp">${money(itemPrice(it) * it.qty)}<button class="rm" data-rm="${i}">${T("移除", "Remove")}</button></div></div>`;
     }).join("");
-    foot.innerHTML = `<div class="sum-row"><span>小计</span><span>${money(subtotal())}</span></div>
-      <div class="sum-row"><span>运费</span><span>确认订单时告知</span></div>
-      <div class="sum-row total"><span>合计（未含运费）</span><span>${money(subtotal())}</span></div>
-      <button class="btn btn-dark wide" id="toCheckout">去结账</button>`;
+    foot.innerHTML = `<div class="sum-row"><span>${T("小计", "Subtotal")}</span><span>${money(subtotal())}</span></div>
+      <div class="sum-row"><span>${T("运费", "Shipping")}</span><span>${T("确认订单时告知", "Confirmed with your order")}</span></div>
+      <div class="sum-row total"><span>${T("合计（未含运费）", "Total (excl. shipping)")}</span><span>${money(subtotal())}</span></div>
+      <button class="btn btn-dark wide" id="toCheckout">${T("去结账", "Checkout")}</button>`;
     $$("[data-dec]", body).forEach((b) => b.addEventListener("click", () => { const it = cart[b.dataset.dec]; it.qty--; if (it.qty < 1) cart.splice(b.dataset.dec, 1); saveCart(); }));
     $$("[data-inc]", body).forEach((b) => b.addEventListener("click", () => { const it = cart[b.dataset.inc]; it.qty = Math.min(20, it.qty + 1); saveCart(); }));
     $$("[data-rm]", body).forEach((b) => b.addEventListener("click", () => { cart.splice(b.dataset.rm, 1); saveCart(); }));
@@ -417,24 +470,24 @@
   /* ---------------- Checkout ---------------- */
   let delivery = "ship";
   function openCheckout() {
-    if (!cart.length) { toast("购物车还是空的"); return; }
+    if (!cart.length) { toast(T("购物车还是空的", "Your cart is empty")); return; }
     const saved = store.get("is_customer", {});
     $("#checkoutView").innerHTML = `
-      <h3 id="coTitle">填写订单资料</h3>
-      <p class="lead">提交后，我们会通过 WhatsApp 联系你，确认运费与付款方式。</p>
+      <h3 id="coTitle">${T("填写订单资料", "Your details")}</h3>
+      <p class="lead">${T("提交后，我们会通过 WhatsApp 联系你，确认运费与付款方式。", "After you submit, we’ll contact you on WhatsApp to confirm shipping and payment.")}</p>
       <div class="co-grid">
         <form id="coForm" novalidate>
-          <div class="field"><label for="fName">姓名 <i>*</i></label><input id="fName" autocomplete="name" value="${esc(saved.name || "")}" required><span class="err">请填写姓名</span></div>
-          <div class="field"><label for="fPhone">手机 / WhatsApp <i>*</i></label><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="例如 012-345 6789" value="${esc(saved.phone || "")}" required><span class="err">请填写有效的手机号码</span></div>
-          <div class="field"><label>取货方式</label><div class="seg" role="radiogroup"><button type="button" role="radio" data-del="ship" aria-checked="${delivery === "ship"}">邮寄配送</button><button type="button" role="radio" data-del="pickup" aria-checked="${delivery === "pickup"}">约定面交</button></div></div>
-          <div class="field" id="addrField"><label for="fAddr">收件地址 <i>*</i></label><textarea id="fAddr" autocomplete="street-address" placeholder="门牌、街道、邮编、城市、州属">${esc(saved.addr || "")}</textarea><span class="err">请填写收件地址</span></div>
-          <div class="field"><label for="fNote">备注（选填）</label><textarea id="fNote" placeholder="送礼祝福语、希望收到的日期等"></textarea></div>
-          <button class="btn btn-dark wide" type="submit">提交订单</button>
+          <div class="field"><label for="fName">${T("姓名", "Name")} <i>*</i></label><input id="fName" autocomplete="name" value="${esc(saved.name || "")}" required><span class="err">${T("请填写姓名", "Please enter your name")}</span></div>
+          <div class="field"><label for="fPhone">${T("手机 / WhatsApp", "Phone / WhatsApp")} <i>*</i></label><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="${T("例如", "e.g.")} 012-345 6789" value="${esc(saved.phone || "")}" required><span class="err">${T("请填写有效的手机号码", "Please enter a valid phone number")}</span></div>
+          <div class="field"><label>${T("取货方式", "Delivery")}</label><div class="seg" role="radiogroup"><button type="button" role="radio" data-del="ship" aria-checked="${delivery === "ship"}">${T("邮寄配送", "Ship to me")}</button><button type="button" role="radio" data-del="pickup" aria-checked="${delivery === "pickup"}">${T("约定面交", "Meet-up")}</button></div></div>
+          <div class="field" id="addrField"><label for="fAddr">${T("收件地址", "Delivery address")} <i>*</i></label><textarea id="fAddr" autocomplete="street-address" placeholder="${T("门牌、街道、邮编、城市、州属", "Unit, street, postcode, city, state")}">${esc(saved.addr || "")}</textarea><span class="err">${T("请填写收件地址", "Please enter your address")}</span></div>
+          <div class="field"><label for="fNote">${T("备注（选填）", "Notes (optional)")}</label><textarea id="fNote" placeholder="${T("送礼祝福语、希望收到的日期等", "Gift message, preferred delivery date, etc.")}"></textarea></div>
+          <button class="btn btn-dark wide" type="submit">${T("提交订单", "Place order")}</button>
         </form>
-        <aside class="co-summary"><h4>订单明细</h4>
+        <aside class="co-summary"><h4>${T("订单明细", "Order summary")}</h4>
           ${cart.map((it) => { const p = it.pid === "set" ? { soft: "#FAF1E5" } : P[it.pid]; return `<div class="line-item"><div class="thumb${it.pid === "set" ? " grid" : ""}" style="--c-soft:${p.soft}">${itemThumb(it)}</div><div><b>${itemName(it)}</b><small>${itemSub(it)} × ${it.qty}</small></div><div class="lp">${money(itemPrice(it) * it.qty)}</div></div>`; }).join("")}
-          <div class="sum-row total" style="margin-top:12px"><span>小计</span><span>${money(subtotal())}</span></div>
-          <p class="fine">运费将依地址在确认订单时告知。所有蜡烛均为手工小批量制作，确认订单后安排出货。</p>
+          <div class="sum-row total" style="margin-top:12px"><span>${T("小计", "Subtotal")}</span><span>${money(subtotal())}</span></div>
+          <p class="fine">${T("运费将依地址在确认订单时告知。确认订单后安排出货。", "Shipping depends on your address and is confirmed with your order. We arrange delivery once your order is confirmed.")}</p>
         </aside>
       </div>`;
     const syncAddr = () => { $("#addrField").style.display = delivery === "ship" ? "" : "none"; };
@@ -458,7 +511,7 @@
     const order = {
       id, at: d.toISOString(), name, phone, delivery, addr: delivery === "ship" ? addr : "", note,
       items: cart.map((it) => ({ name: itemName(it), sub: itemSub(it), qty: it.qty, price: itemPrice(it) })),
-      subtotal: subtotal(), status: "已提交 · 等待确认"
+      subtotal: subtotal(), status: "submitted"
     };
     const orders = store.get("is_orders", []); orders.unshift(order); store.set("is_orders", orders.slice(0, 30));
     cart = []; saveCart();
@@ -467,28 +520,29 @@
     const wa = CFG.whatsapp ? `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(text)}` : "";
     $("#checkoutView").innerHTML = `<div class="done">
       <div class="seal">${logoSVG()}</div>
-      <h3>订单已生成</h3>
+      <h3>${T("订单已生成", "Order created")}</h3>
       <div class="order-id">${id}</div>
-      <p class="lead">${wa ? "最后一步：点击下方按钮，把订单发送到我们的 WhatsApp，我们会尽快回复确认。" : "请复制下方订单内容并发送给我们，我们会尽快回复确认。"}</p>
+      <p class="lead">${wa ? T("最后一步：点击下方按钮，把订单发送到我们的 WhatsApp，我们会尽快回复确认。", "Last step: tap the button below to send your order to our WhatsApp. We’ll reply to confirm as soon as we can.") : T("请复制下方订单内容并发送给我们，我们会尽快回复确认。", "Please copy the order below and send it to us. We’ll reply to confirm as soon as we can.")}</p>
       <pre>${esc(text)}</pre>
       <div class="btns">
-        ${wa ? `<a class="btn btn-dark wide" href="${wa}" target="_blank" rel="noopener">发送订单到 WhatsApp</a>` : ""}
-        <button class="btn btn-outline wide" id="copyOrder">复制订单内容</button>
-        <button class="btn wide" data-close style="color:var(--ink-2)">继续逛逛</button>
+        ${wa ? `<a class="btn btn-dark wide" href="${wa}" target="_blank" rel="noopener">${T("发送订单到 WhatsApp", "Send order on WhatsApp")}</a>` : ""}
+        <button class="btn btn-outline wide" id="copyOrder">${T("复制订单内容", "Copy order")}</button>
+        <button class="btn wide" data-close style="color:var(--ink-2)">${T("继续逛逛", "Keep browsing")}</button>
       </div></div>`;
     $("#copyOrder").addEventListener("click", () => copy(text));
     bindClose($("#checkoutView"));
   }
   function orderText(o) {
     const lines = o.items.map((i) => `• ${i.name}（${i.sub}）× ${i.qty} = ${money(i.price * i.qty)}`);
-    return [`Into Starlight 订单 ${o.id}`, "", ...lines, "", `小计：${money(o.subtotal)}（运费待确认）`, "",
-      `姓名：${o.name}`, `电话：${o.phone}`, `取货：${o.delivery === "ship" ? "邮寄配送" : "约定面交"}`,
-      o.addr ? `地址：${o.addr}` : "", o.note ? `备注：${o.note}` : ""].filter((l, i, a) => l !== "" || (a[i - 1] !== "")).join("\n").trim();
+    const ship = o.delivery === "ship" ? T("邮寄配送", "Ship to me") : T("约定面交", "Meet-up");
+    return [T(`Into Starlight 订单 ${o.id}`, `Into Starlight order ${o.id}`), "", ...lines, "", T(`小计：${money(o.subtotal)}（运费待确认）`, `Subtotal: ${money(o.subtotal)} (shipping to be confirmed)`), "",
+      T(`姓名：${o.name}`, `Name: ${o.name}`), T(`电话：${o.phone}`, `Phone: ${o.phone}`), T(`取货：${ship}`, `Delivery: ${ship}`),
+      o.addr ? T(`地址：${o.addr}`, `Address: ${o.addr}`) : "", o.note ? T(`备注：${o.note}`, `Notes: ${o.note}`) : ""].filter((l, i, a) => l !== "" || (a[i - 1] !== "")).join("\n").trim();
   }
   function copy(t) {
-    const done = () => toast("订单内容已复制");
+    const done = () => toast(T("订单内容已复制", "Order copied"));
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(done, fallback); else fallback();
-    function fallback() { const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) { toast("复制失败，请手动选择文字"); } ta.remove(); }
+    function fallback() { const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) { toast(T("复制失败，请手动选择文字", "Couldn’t copy. Please select the text by hand")); } ta.remove(); }
   }
 
   /* ---------------- Track order ---------------- */
@@ -497,13 +551,13 @@
     const q = query.trim().toUpperCase();
     const list = q ? orders.filter((o) => o.id.includes(q)) : orders;
     $("#trackView").innerHTML = `
-      <h3 id="trTitle">查询订单</h3>
-      <p class="lead">输入订单编号，或查看在这台设备上提交过的订单。订单状态更新会通过 WhatsApp 通知你。</p>
-      <form class="search-row" id="trForm"><div class="field" style="flex:1;margin:0"><input id="trQ" placeholder="例如 IS261220-K3F9" value="${esc(query)}" aria-label="订单编号"></div><button class="btn btn-dark" type="submit">查询</button></form>
-      ${list.length ? list.map((o) => `<div class="order-card"><div class="oh"><span class="oid">${o.id}</span><span class="status">${o.status}</span></div>
-        <p class="od">${new Date(o.at).toLocaleString("zh-CN", { dateStyle: "medium", timeStyle: "short" })} · ${o.delivery === "ship" ? "邮寄配送" : "约定面交"} · ${money(o.subtotal)}</p>
-        <ul>${o.items.map((i) => `<li>${i.name}（${i.sub}）× ${i.qty}</li>`).join("")}</ul></div>`).join("")
-        : `<div class="empty" style="padding:34px 10px">${q ? "这台设备上找不到这个订单编号。<br>如果你在别的设备下单，请直接通过 WhatsApp 询问。" : "这台设备上还没有订单记录。"}</div>`}`;
+      <h3 id="trTitle">${T("查询订单", "Track your order")}</h3>
+      <p class="lead">${T("输入订单编号，或查看在这台设备上提交过的订单。订单状态更新会通过 WhatsApp 通知你。", "Enter your order number, or see orders placed on this device. We’ll send status updates on WhatsApp.")}</p>
+      <form class="search-row" id="trForm"><div class="field" style="flex:1;margin:0"><input id="trQ" placeholder="${T("例如", "e.g.")} IS261220-K3F9" value="${esc(query)}" aria-label="${T("订单编号", "Order number")}"></div><button class="btn btn-dark" type="submit">${T("查询", "Look up")}</button></form>
+      ${list.length ? list.map((o) => `<div class="order-card"><div class="oh"><span class="oid">${o.id}</span><span class="status">${T("已提交 · 等待确认", "Submitted · awaiting confirmation")}</span></div>
+        <p class="od">${new Date(o.at).toLocaleString(T("zh-CN", "en-MY"), { dateStyle: "medium", timeStyle: "short" })} · ${o.delivery === "ship" ? T("邮寄配送", "Ship to me") : T("约定面交", "Meet-up")} · ${money(o.subtotal)}</p>
+        <ul>${o.items.map((i) => `<li>${i.name} (${i.sub}) × ${i.qty}</li>`).join("")}</ul></div>`).join("")
+        : `<div class="empty" style="padding:34px 10px">${q ? T("这台设备上找不到这个订单编号。<br>如果你在别的设备下单，请直接通过 WhatsApp 询问。", "We can’t find that order number on this device.<br>If you ordered on another device, please ask us on WhatsApp.") : T("这台设备上还没有订单记录。", "No orders on this device yet.")}</div>`}`;
     $("#trForm").addEventListener("submit", (e) => { e.preventDefault(); renderTrack($("#trQ").value); });
   }
 
@@ -526,6 +580,35 @@
     navLinks.forEach((a) => a.classList.toggle("pill", a.getAttribute("href") === "#" + cur));
   }, { passive: true });
 
-  select(state.pid);
-  renderCart();
+  /* ---------------- Language (中 / EN) ---------------- */
+  const sw = $("#langSwitch");
+  function applyLang(lang, save) {
+    LANG = lang === "en" ? "en" : "zh";
+    if (save) { try { localStorage.setItem("is_lang", LANG); } catch (e) { /* storage unavailable */ } }
+    const root = document.documentElement;
+    root.classList.toggle("lang-en", LANG === "en");
+    root.lang = T("zh-Hans", "en");
+    document.title = T("Into Starlight · 药材能量蜡烛", "Into Starlight · Herbal Energy Candles");
+    sw.setAttribute("aria-checked", String(LANG === "en"));
+    $("#announceText").textContent = T(CFG.announcement || "一烛一卦，一念一境", CFG.announcementEn || "One candle, one hexagram. One thought, one world.");
+    renderCollection(); renderSet(); renderFAQ();
+    renderGallery(); renderBuy(); renderCart();
+    if ($("#trackModal").classList.contains("open")) renderTrack($("#trQ") ? $("#trQ").value : "");
+  }
+  // tap to flip; drag or swipe the switch left/right to choose
+  let sx = null, moved = false;
+  sw.addEventListener("pointerdown", (e) => { sx = e.clientX; moved = false; });
+  sw.addEventListener("pointermove", (e) => {
+    if (sx === null) return;
+    const dx = e.clientX - sx;
+    if (Math.abs(dx) > 12) { moved = true; const want = dx > 0 ? "en" : "zh"; if (want !== LANG) applyLang(want, true); sx = e.clientX; }
+  });
+  window.addEventListener("pointerup", () => { sx = null; });
+  sw.addEventListener("click", () => { if (moved) { moved = false; return; } applyLang(LANG === "en" ? "zh" : "en", true); });
+  sw.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") { e.preventDefault(); applyLang("en", true); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); applyLang("zh", true); }
+  });
+
+  applyLang(LANG, false);
 })();

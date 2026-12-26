@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 
@@ -25,25 +25,28 @@
 <!-- Header -->
 <header class="site-header" id="top">
   <div class="wrap header-row">
-    <nav class="main-nav" aria-label="主导航">
-      <a href="#top" class="pill">首页</a>
-      <a href="#story">品牌故事</a>
-      <a href="#collection">四大系列</a>
-      <a href="#gift">赠礼</a>
-      <a href="#shop">选购</a>
+    <nav class="main-nav" aria-label="主导航 / Main">
+      <a href="#top" class="pill"><span data-l="zh">首页</span><span data-l="en">Home</span></a>
+      <a href="#story"><span data-l="zh">品牌故事</span><span data-l="en">Story</span></a>
+      <a href="#collection"><span data-l="zh">四大系列</span><span data-l="en">Series</span></a>
+      <a href="#gift"><span data-l="zh">赠礼</span><span data-l="en">Gifting</span></a>
+      <a href="#shop"><span data-l="zh">选购</span><span data-l="en">Shop</span></a>
     </nav>
-    <button class="icon-btn menu-btn" aria-label="打开菜单" data-open="menu">
+    <button class="icon-btn menu-btn" aria-label="打开菜单 / Menu" data-open="menu">
       <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
-    <a href="#top" class="brand" aria-label="Into Starlight 首页">
+    <a href="#top" class="brand" aria-label="Into Starlight">
       <span class="brand-mark" data-logo></span>
       <span class="brand-word">INTO <i>✦</i> STARLIGHT</span>
     </a>
     <div class="header-actions">
-      <button class="icon-btn" aria-label="查询订单" data-open="track">
+      <button class="lang-switch" id="langSwitch" type="button" role="switch" aria-checked="false" aria-label="中文 / English">
+        <span class="ls-thumb" aria-hidden="true"></span><span class="ls-opt">中</span><span class="ls-opt">EN</span>
+      </button>
+      <button class="icon-btn track-btn" aria-label="查询订单 / Track order" data-open="track">
         <svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>
       </button>
-      <button class="icon-btn cart-btn" aria-label="购物车" data-open="cart">
+      <button class="icon-btn cart-btn" aria-label="购物车 / Cart" data-open="cart">
         <svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
         <span class="cart-count" id="cartCount" hidden>0</span>
       </button>
@@ -58,12 +61,12 @@
   <div class="hero-stars" aria-hidden="true"></div>
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <p class="kicker light">✦ 药材能量蜡烛</p>
-      <h1>一烛一卦，<br>一念一境。</h1>
-      <p class="hero-sub">点一盏烛光，遇见内心的星光。</p>
+      <p class="kicker light"><span data-l="zh">✦ 药材能量蜡烛</span><span data-l="en">✦ Herbal Energy Candles</span></p>
+      <h1><span data-l="zh">一烛一卦，<br>一念一境。</span><span data-l="en">One candle, one hexagram.<br>One thought, one world.</span></h1>
+      <p class="hero-sub"><span data-l="zh">点一盏烛光，遇见内心的星光。</span><span data-l="en">Light a candle, and meet the starlight within.</span></p>
       <div class="hero-cta">
-        <a href="#collection" class="btn btn-light">探索四大系列 ↓</a>
-        <a href="#shop" class="btn btn-ghost-light">选购蜡烛</a>
+        <a href="#collection" class="btn btn-light"><span data-l="zh">探索四大系列 ↓</span><span data-l="en">Explore the four series ↓</span></a>
+        <a href="#shop" class="btn btn-ghost-light"><span data-l="zh">选购蜡烛</span><span data-l="en">Shop candles</span></a>
       </div>
     </div>
     <div class="hero-art" aria-hidden="true">
@@ -79,10 +82,10 @@
 <!-- Feature strip -->
 <section class="band features">
   <div class="wrap feature-grid">
-    <div class="feature"><span class="ficon" data-icon="herb"></span><h3>东方中草药</h3><p>融合东方中草药智慧</p></div>
-    <div class="feature"><span class="ficon" data-icon="drop"></span><h3>西方植物精油</h3><p>草本与香气相互呼应</p></div>
-    <div class="feature"><span class="ficon" data-icon="leaf"></span><h3>天然大豆蜡</h3><p>以天然大豆蜡为载体</p></div>
-    <div class="feature"><span class="ficon" data-icon="crystal"></span><h3>水晶 · 卦象</h3><p>水晶的传统能量寓意，融入《易经》的卦象与哲理</p></div>
+    <div class="feature"><span class="ficon" data-icon="herb"></span><h3><span data-l="zh">东方中草药</span><span data-l="en">Eastern herbal medicine</span></h3><p><span data-l="zh">融合东方中草药智慧</span><span data-l="en">Rooted in Eastern herbal wisdom</span></p></div>
+    <div class="feature"><span class="ficon" data-icon="drop"></span><h3><span data-l="zh">西方植物精油</span><span data-l="en">Western essential oils</span></h3><p><span data-l="zh">草本与香气相互呼应</span><span data-l="en">Herbs and fragrance in conversation</span></p></div>
+    <div class="feature"><span class="ficon" data-icon="leaf"></span><h3><span data-l="zh">天然大豆蜡</span><span data-l="en">Natural soy wax</span></h3><p><span data-l="zh">以天然大豆蜡为载体</span><span data-l="en">Carried in natural soy wax</span></p></div>
+    <div class="feature"><span class="ficon" data-icon="crystal"></span><h3><span data-l="zh">水晶 · 卦象</span><span data-l="en">Crystals · Hexagrams</span></h3><p><span data-l="zh">水晶的传统能量寓意，融入《易经》的卦象与哲理</span><span data-l="en">Traditional crystal meanings, with the hexagrams and philosophy of the I Ching</span></p></div>
   </div>
 </section>
 
@@ -92,10 +95,10 @@
     <div class="split-media media-cream" id="splitCandle"></div>
     <div class="split-copy">
       <p class="kicker">Into Starlight</p>
-      <h2>什么是药材能量蜡烛？</h2>
-      <p>融合东方中草药智慧与西方植物精油，以天然大豆蜡为载体，结合水晶的传统能量寓意，融入《易经》的卦象与哲理。</p>
-      <p class="mt">在烛光、草本与香气的相互呼应中，营造一个调频、转念与自我疗愈的空间。</p>
-      <p class="story-close">一烛一卦，一念一境。<br>让每一次点燃，都成为一次与内心的对话。</p>
+      <h2><span data-l="zh">什么是药材能量蜡烛？</span><span data-l="en">What is a herbal energy candle?</span></h2>
+      <p><span data-l="zh">融合东方中草药智慧与西方植物精油，以天然大豆蜡为载体，结合水晶的传统能量寓意，融入《易经》的卦象与哲理。</span><span data-l="en">It brings together the wisdom of Eastern herbal medicine and Western plant essential oils, carried in natural soy wax, joined with the traditional meanings of crystals and the hexagrams and philosophy of the I Ching.</span></p>
+      <p class="mt"><span data-l="zh">在烛光、草本与香气的相互呼应中，营造一个调频、转念与自我疗愈的空间。</span><span data-l="en">Where candlelight, herbs and fragrance answer one another, it creates a space to retune, shift your mindset and heal yourself.</span></p>
+      <p class="story-close"><span data-l="zh">一烛一卦，一念一境。<br>让每一次点燃，都成为一次与内心的对话。</span><span data-l="en">One candle, one hexagram. One thought, one world.<br>Let every lighting become a conversation with your inner self.</span></p>
     </div>
   </div>
 </section>
@@ -104,15 +107,15 @@
 <section class="collection" id="collection">
   <div class="wrap">
     <div class="section-head">
-      <span class="rule"></span><h2>四大系列 <small>The Collection</small></h2><span class="rule"></span>
+      <span class="rule"></span><h2><span data-l="zh">四大系列 <small>The Collection</small></span><span data-l="en">The Four Series <small>四大系列</small></span></h2><span class="rule"></span>
     </div>
     <div class="coll-intro">
-      <p>安顿空间，静养身心。<br>凝聚心神，走向丰盛。</p>
-      <p>循着古老的东方智慧，寻找此刻与你心境相应的那一盏烛光。</p>
+      <p><span data-l="zh">安顿空间，静养身心。<br>凝聚心神，走向丰盛。</span><span data-l="en">Settle your space, rest body and mind.<br>Gather your focus, walk toward abundance.</span></p>
+      <p><span data-l="zh">循着古老的东方智慧，寻找此刻与你心境相应的那一盏烛光。</span><span data-l="en">Following ancient Eastern wisdom, find the candlelight that answers your state of mind right now.</span></p>
     </div>
-    <nav class="coll-tabs" id="collTabs" aria-label="四大系列"></nav>
+    <nav class="coll-tabs" id="collTabs" aria-label="四大系列 / The Four Series"></nav>
     <div class="coll-grid" id="collGrid"></div>
-    <p class="coll-note">香气描述为主观印象。草本与卦象承载传统寓意与美好祝愿，个人感受因人而异。</p>
+    <p class="coll-note"><span data-l="zh">香气描述为主观印象。草本与卦象承载传统寓意与美好祝愿，个人感受因人而异。</span><span data-l="en">Scent descriptions are subjective impressions. The herbs and hexagrams carry traditional meanings and good wishes; each person’s experience is their own.</span></p>
   </div>
 </section>
 
@@ -121,40 +124,40 @@
   <div class="wrap shop-grid">
     <div class="gallery">
       <div class="stage" id="stage"></div>
-      <div class="thumbs" id="thumbs" role="tablist" aria-label="图片"></div>
+      <div class="thumbs" id="thumbs" role="tablist" aria-label="图片 / Photos"></div>
     </div>
     <div class="buybox">
       <p class="code-line"><span id="pCode"></span><span class="trial" id="pTrial" hidden>小杯试作</span></p>
       <h2 class="p-title"><span id="pZh"></span> <em id="pEn"></em></h2>
-      <p class="p-sub">药材能量蜡烛 · Into Starlight</p>
+      <p class="p-sub"><span data-l="zh">药材能量蜡烛</span><span data-l="en">Herbal Energy Candle</span> · Into Starlight</p>
       <p class="price"><span id="pPrice"></span><span class="price-note" id="pPriceNote"></span></p>
       <p class="p-tagline" id="pTagline"></p>
       <ul class="p-bullets" id="pBullets"></ul>
 
       <div class="opt">
-        <p class="opt-label">系列 · <b id="scentName"></b></p>
+        <p class="opt-label"><span data-l="zh">系列</span><span data-l="en">Series</span> · <b id="scentName"></b></p>
         <div class="swatches" id="swatches"></div>
       </div>
 
       <div class="opt">
-        <p class="opt-label">尺寸 Size</p>
+        <p class="opt-label"><span data-l="zh">尺寸</span><span data-l="en">Size</span></p>
         <div class="sizes" id="sizes"></div>
       </div>
 
       <div class="opt qty-row">
-        <p class="opt-label">数量</p>
-        <div class="qty"><button aria-label="减少" id="qMinus">−</button><input id="qty" type="number" min="1" max="20" value="1" aria-label="数量"><button aria-label="增加" id="qPlus">+</button></div>
+        <p class="opt-label"><span data-l="zh">数量</span><span data-l="en">Quantity</span></p>
+        <div class="qty"><button aria-label="− 1" id="qMinus">−</button><input id="qty" type="number" min="1" max="20" value="1" aria-label="数量 / Quantity"><button aria-label="+ 1" id="qPlus">+</button></div>
       </div>
 
-      <button class="btn btn-outline wide" id="addCart">加入购物车</button>
-      <button class="btn btn-dark wide" id="buyNow">立即下单</button>
-      <p class="pay-note">提交订单后，我们会通过 WhatsApp 与你确认运费与付款方式。</p>
+      <button class="btn btn-outline wide" id="addCart"><span data-l="zh">加入购物车</span><span data-l="en">Add to cart</span></button>
+      <button class="btn btn-dark wide" id="buyNow"><span data-l="zh">立即下单</span><span data-l="en">Buy now</span></button>
+      <p class="pay-note"><span data-l="zh">提交订单后，我们会通过 WhatsApp 与你确认运费与付款方式。</span><span data-l="en">After you place your order, we’ll confirm shipping and payment with you on WhatsApp.</span></p>
 
       <div class="tabs">
         <div class="tab-head" role="tablist">
-          <button class="active" data-tab="scent">香气印象</button>
-          <button data-tab="herbs">选用草本</button>
-          <button data-tab="gua">卦象寓意</button>
+          <button class="active" data-tab="scent"><span data-l="zh">香气印象</span><span data-l="en">Scent impression</span></button>
+          <button data-tab="herbs"><span data-l="zh">选用草本</span><span data-l="en">Herbs used</span></button>
+          <button data-tab="gua"><span data-l="zh">卦象寓意</span><span data-l="en">Hexagram</span></button>
         </div>
         <div class="tab-body" id="tabBody"></div>
       </div>
@@ -172,11 +175,11 @@
 <section class="gift" id="gift">
   <div class="hero-stars gift-stars" aria-hidden="true"></div>
   <div class="wrap gift-inner">
-    <p class="kicker light">✦ 赠礼 ✦</p>
-    <h2>一盏烛光，一份祝愿。</h2>
-    <p>每一卦，蕴藏着一份人生智慧。<br>每一盏烛光，承载着一份美好祝愿。</p>
-    <p>送给自己，也送给心中惦念的人。<br>愿这份来自东方智慧的心意，陪伴生命中的每一个当下。</p>
-    <a href="#top" class="gift-top">回到页首 ↑</a>
+    <p class="kicker light"><span data-l="zh">✦ 赠礼 ✦</span><span data-l="en">✦ Gifting ✦</span></p>
+    <h2><span data-l="zh">一盏烛光，一份祝愿。</span><span data-l="en">One candle, one wish.</span></h2>
+    <p><span data-l="zh">每一卦，蕴藏着一份人生智慧。<br>每一盏烛光，承载着一份美好祝愿。</span><span data-l="en">Each hexagram holds a piece of life’s wisdom.<br>Each candle carries a heartfelt wish.</span></p>
+    <p><span data-l="zh">送给自己，也送给心中惦念的人。<br>愿这份来自东方智慧的心意，陪伴生命中的每一个当下。</span><span data-l="en">For yourself, and for the people you hold dear.<br>May this gift of Eastern wisdom keep you company in every moment of life.</span></p>
+    <a href="#top" class="gift-top"><span data-l="zh">回到页首 ↑</span><span data-l="en">Back to top ↑</span></a>
   </div>
 </section>
 
@@ -184,7 +187,7 @@
 <section class="faq-wrap">
   <div class="wrap">
     <div class="faq" id="faq">
-      <h2 class="center">常见问题 <small>FAQ</small></h2>
+      <h2 class="center"><span data-l="zh">常见问题 <small>FAQ</small></span><span data-l="en">Questions <small>常见问题</small></span></h2>
       <div id="faqList"></div>
     </div>
   </div>
@@ -197,14 +200,14 @@
   <div class="wrap foot">
     <span class="brand-mark small" data-logo></span>
     <p class="foot-word">INTO STARLIGHT</p>
-    <p class="foot-tag">药材能量蜡烛 · 一烛一卦，一念一境</p>
+    <p class="foot-tag"><span data-l="zh">药材能量蜡烛 · 一烛一卦，一念一境</span><span data-l="en">Herbal Energy Candles · One candle, one hexagram</span></p>
     <nav class="foot-links">
-      <a href="#" data-open="track">查询订单</a>
-      <a href="#faq">配送与付款</a>
-      <a href="#faq">蜡烛使用须知</a>
+      <a href="#" data-open="track"><span data-l="zh">查询订单</span><span data-l="en">Track order</span></a>
+      <a href="#faq"><span data-l="zh">配送与付款</span><span data-l="en">Shipping & payment</span></a>
+      <a href="#faq"><span data-l="zh">蜡烛使用须知</span><span data-l="en">Candle care</span></a>
       <span id="contactLinks"></span>
     </nav>
-    <p class="disclaimer">香气描述为主观印象。草本与卦象承载传统寓意与美好祝愿，个人感受因人而异。</p>
+    <p class="disclaimer"><span data-l="zh">香气描述为主观印象。草本与卦象承载传统寓意与美好祝愿，个人感受因人而异。</span><span data-l="en">Scent descriptions are subjective impressions. The herbs and hexagrams carry traditional meanings and good wishes; each person’s experience is their own.</span></p>
     <p class="sig">Into Starlight · Beyond 49 Creations</p>
     <p class="copy">© <span id="year"></span> Into Starlight</p>
   </div>
@@ -213,42 +216,42 @@
 <!-- Overlay + drawers -->
 <div class="scrim" id="scrim" hidden></div>
 
-<aside class="drawer" id="cartDrawer" aria-label="购物车" aria-hidden="true">
-  <div class="drawer-head"><h3>购物车</h3><button class="icon-btn" data-close aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<aside class="drawer" id="cartDrawer" aria-label="购物车 / Cart" aria-hidden="true">
+  <div class="drawer-head"><h3><span data-l="zh">购物车</span><span data-l="en">Your cart</span></h3><button class="icon-btn" data-close aria-label="关闭 / Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="drawer-body" id="cartBody"></div>
   <div class="drawer-foot" id="cartFoot"></div>
 </aside>
 
-<aside class="drawer left" id="menuDrawer" aria-label="菜单" aria-hidden="true">
-  <div class="drawer-head"><h3>INTO STARLIGHT</h3><button class="icon-btn" data-close aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<aside class="drawer left" id="menuDrawer" aria-label="菜单 / Menu" aria-hidden="true">
+  <div class="drawer-head"><h3>INTO STARLIGHT</h3><button class="icon-btn" data-close aria-label="关闭 / Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <nav class="menu-links">
-    <a href="#top" data-close>首页</a>
-    <a href="#story" data-close>品牌故事</a>
-    <a href="#collection" data-close>四大系列</a>
-    <a href="#gift" data-close>赠礼</a>
-    <a href="#shop" data-close>选购</a>
-    <a href="#faq" data-close>常见问题</a>
-    <a href="#" data-open="track">查询订单</a>
+    <a href="#top" data-close><span data-l="zh">首页</span><span data-l="en">Home</span></a>
+    <a href="#story" data-close><span data-l="zh">品牌故事</span><span data-l="en">Our Story</span></a>
+    <a href="#collection" data-close><span data-l="zh">四大系列</span><span data-l="en">The Four Series</span></a>
+    <a href="#gift" data-close><span data-l="zh">赠礼</span><span data-l="en">Gifting</span></a>
+    <a href="#shop" data-close><span data-l="zh">选购</span><span data-l="en">Shop</span></a>
+    <a href="#faq" data-close><span data-l="zh">常见问题</span><span data-l="en">Questions</span></a>
+    <a href="#" data-open="track"><span data-l="zh">查询订单</span><span data-l="en">Track order</span></a>
   </nav>
 </aside>
 
 <div class="modal" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="coTitle" aria-hidden="true">
   <div class="modal-card">
-    <button class="icon-btn modal-x" data-close aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button class="icon-btn modal-x" data-close aria-label="关闭 / Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div id="checkoutView"></div>
   </div>
 </div>
 
 <div class="modal" id="trackModal" role="dialog" aria-modal="true" aria-labelledby="trTitle" aria-hidden="true">
   <div class="modal-card narrow">
-    <button class="icon-btn modal-x" data-close aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button class="icon-btn modal-x" data-close aria-label="关闭 / Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div id="trackView"></div>
   </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="config.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="config.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

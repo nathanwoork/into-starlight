@@ -11,16 +11,19 @@ It's a static site with no build step: plain HTML, CSS and JavaScript, served by
 - Check out with their name, phone and address. This creates an order number, and they send the order to the shop on WhatsApp
 - Look up orders they placed on the same device (查询订单)
 
+## Languages
+The 中 / EN switch in the header changes the whole page, including cart, checkout and order messages. Shoppers can tap it or swipe it left or right, and the site remembers their choice. A link can also open straight in English with `?lang=en`.
+
 ## Settings
 Change the settings in **`config.js`**:
 
 | Setting | What it does |
 |---|---|
-| `prices.small` / `prices.large` | Price per candle |
-| `setPrice` | Price of the four-cup Discovery Set |
+| `prices.small` / `prices.large` | Price per candle (currently RM 139 small, RM 189 large) |
+| `setPrice` | Price of the four-cup Discovery Set. `null` charges 4 × the small price |
 | `whatsapp` | The number orders are sent to (country code + number, digits only, e.g. `60123456789`). If it's left empty, shoppers get a "copy order" button instead |
 | `email`, `instagram` | Optional footer contact links |
-| `announcement` | Text in the top bar |
+| `announcement` / `announcementEn` | Text in the top bar, in Chinese and English |
 
 Product copy (hexagram, wishes, scent impressions, herbs) is in the `PRODUCTS` list at the top of `app.js`.
 
