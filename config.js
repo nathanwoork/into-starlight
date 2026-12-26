@@ -27,6 +27,22 @@ window.SHOP_CONFIG = {
   // Google Analytics 4 Measurement ID: Analytics > Admin > Data streams > your web stream ("G-XXXXXXXXXX").
   ga4Id: "G-5BS562S3PY",
 
+  // Order log: every submitted order is also saved to the "Into Starlight Orders"
+  // Google Sheet (via its linked Google Form). Clear orderFormUrl to switch this off.
+  orderFormUrl: "https://docs.google.com/forms/d/e/1FAIpQLScxb_leHrxRfNKWXL3ui5lgJk13RfYUXdaeiNszZasKYQgZog/formResponse",
+  orderFormFields: {
+    id: "entry.1826143451",
+    lang: "entry.916922027",
+    name: "entry.1311850019",
+    phone: "entry.1778758160",
+    delivery: "entry.712333932",
+    address: "entry.1496166669",
+    items: "entry.1624084712",
+    count: "entry.100924964",
+    subtotal: "entry.1056329438",
+    notes: "entry.2125842075"
+  },
+
   // Optional contact links shown in the footer (leave empty to hide)
   email: "",
   instagram: "",   // handle without @, e.g. "intostarlight"

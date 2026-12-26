@@ -559,6 +559,7 @@
       subtotal: subtotal(), status: "submitted"
     };
     track("Lead", "generate_lead", { value: order.subtotal, items: cartItems() });
+    logOrder(order);
     const orders = store.get("is_orders", []); orders.unshift(order); store.set("is_orders", orders.slice(0, 30));
     cart = []; saveCart();
 
@@ -580,6 +581,27 @@
     if (waBtn) waBtn.addEventListener("click", () => track("Contact", "contact_whatsapp", { value: order.subtotal }));
     bindClose($("#checkoutView"));
   }
+  // Save the order to the Google Sheet through its Google Form (fire-and-forget)
+  function logOrder(o) {
+    const url = CFG.orderFormUrl, f = CFG.orderFormFields;
+    if (!url || !f) return;
+    const body = new URLSearchParams();
+    const put = (k, v) => { if (f[k]) body.append(f[k], v == null ? "" : String(v)); };
+    put("id", o.id);
+    put("lang", LANG === "en" ? "English" : "中文");
+    put("name", o.name);
+    put("phone", o.phone);
+    put("delivery", o.delivery === "ship" ? "邮寄 Ship" : "面交 Meet-up");
+    put("address", o.addr);
+    put("items", o.items.map((i) => `${i.name} (${i.sub}) × ${i.qty} = ${money(i.price * i.qty)}`).join("\n"));
+    put("count", o.items.reduce((n, i) => n + i.qty, 0));
+    put("subtotal", o.subtotal);
+    put("notes", o.note);
+    try {
+      fetch(url, { method: "POST", mode: "no-cors", body, keepalive: true }).catch(() => {});
+    } catch (e) { /* never block the order on logging */ }
+  }
+
   function orderText(o) {
     const lines = o.items.map((i) => `• ${i.name}（${i.sub}）× ${i.qty} = ${money(i.price * i.qty)}`);
     const ship = o.delivery === "ship" ? T("邮寄配送", "Ship to me") : T("约定面交", "Meet-up");
