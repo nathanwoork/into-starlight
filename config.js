@@ -25,7 +25,7 @@ window.SHOP_CONFIG = {
   // Meta Pixel ID: Meta Events Manager > Data sources > your pixel (a 15–16 digit number).
   metaPixelId: "",
   // Google Analytics 4 Measurement ID: Analytics > Admin > Data streams > your web stream ("G-XXXXXXXXXX").
-  ga4Id: "",
+  ga4Id: "G-5BS562S3PY",
 
   // Optional contact links shown in the footer (leave empty to hide)
   email: "",
