@@ -19,7 +19,13 @@ window.SHOP_CONFIG = {
   // Orders are sent to this WhatsApp number when the shopper taps "Send".
   // Use country code + number, digits only, e.g. "60123456789".
   // Leave empty and the shopper gets a "copy order" button instead.
-  whatsapp: "",
+  whatsapp: "60133941033",
+
+  // Tracking. Paste your IDs here; leave empty to switch a tracker off.
+  // Meta Pixel ID: Meta Events Manager > Data sources > your pixel (a 15–16 digit number).
+  metaPixelId: "",
+  // Google Analytics 4 Measurement ID: Analytics > Admin > Data streams > your web stream ("G-XXXXXXXXXX").
+  ga4Id: "",
 
   // Optional contact links shown in the footer (leave empty to hide)
   email: "",

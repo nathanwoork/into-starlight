@@ -15,6 +15,44 @@
   const T = (zh, en) => (LANG === "en" ? en : zh);
   const F = (p, k) => (LANG === "en" && p.en_ && p.en_[k] !== undefined ? p.en_[k] : p[k]);
   const fullName = (p) => T(`${p.zh} ${p.en}`, p.en);
+
+  /* ---------------- Tracking (Meta Pixel / Google Analytics 4) ----------------
+     Loads only when an ID is set in config.js AND the visitor accepts the cookie notice. */
+  const TRACK = { meta: (CFG.metaPixelId || "").trim(), ga: (CFG.ga4Id || "").trim(), on: false };
+  const consentKey = "is_consent";
+  function loadTrackers() {
+    if (TRACK.on || (!TRACK.meta && !TRACK.ga)) return;
+    TRACK.on = true;
+    if (TRACK.meta) {
+      /* Meta Pixel base code */
+      !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = "2.0"; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
+      window.fbq("init", TRACK.meta);
+      window.fbq("track", "PageView");
+    }
+    if (TRACK.ga) {
+      const g = document.createElement("script"); g.async = true; g.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(TRACK.ga)}`; document.head.appendChild(g);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag("js", new Date());
+      window.gtag("config", TRACK.ga);
+    }
+  }
+  // name: Meta standard event; ga: GA4 event name; data: { value, items: [{id, name, price, qty}] }
+  function track(name, ga, data = {}) {
+    if (!TRACK.on) return;
+    const items = data.items || [];
+    try {
+      if (TRACK.meta && window.fbq) {
+        const p = { currency: "MYR", content_type: "product" };
+        if (data.value != null) p.value = data.value;
+        if (items.length) { p.content_ids = items.map((i) => i.id); p.contents = items.map((i) => ({ id: i.id, quantity: i.qty || 1 })); p.num_items = items.reduce((n, i) => n + (i.qty || 1), 0); }
+        window.fbq("track", name, p);
+      }
+      if (TRACK.ga && window.gtag && ga) {
+        window.gtag("event", ga, { currency: "MYR", value: data.value, items: items.map((i) => ({ item_id: i.id, item_name: i.name, price: i.price, quantity: i.qty || 1 })) });
+      }
+    } catch (e) { /* never let tracking break the shop */ }
+  }
   const money = (n) => `${CUR} ${Number(n).toFixed(Number.isInteger(n) ? 0 : 2)}`;
 
   /* ---------------- Product data (from the candle sheet) ---------------- */
@@ -338,7 +376,10 @@
     $("#pQuote").innerHTML = `${F(p, "wish")}${p.note ? `<small>${F(p, "note")}</small>` : ""}`;
     renderTab();
   }
-  function select(id) { state.pid = id; state.view = "photo"; renderGallery(); renderBuy(); }
+  function select(id, silent) {
+    state.pid = id; state.view = "photo"; renderGallery(); renderBuy();
+    if (!silent) track("ViewContent", "view_item", { value: priceOf(state.size), items: [{ id: `${id}-${state.size}`, name: P[id].en, price: priceOf(state.size), qty: 1 }] });
+  }
   $$(".tab-head button").forEach((b) => b.addEventListener("click", () => { state.tab = b.dataset.tab; renderTab(); }));
   const qtyInput = $("#qty");
   const setQty = (n) => { state.qty = Math.max(1, Math.min(20, n || 1)); qtyInput.value = state.qty; };
@@ -411,6 +452,8 @@
 
   function saveCart() { store.set("is_cart", cart); renderCart(); }
   function addToCart(pid, size, qty, silent) {
+    { const price = pid === "set" ? (CFG.setPrice || priceOf("small") * 4) : priceOf(size);
+      track("AddToCart", "add_to_cart", { value: price * qty, items: [{ id: `${pid}-${size}`, name: pid === "set" ? "Discovery Set" : P[pid].en, price, qty }] }); }
     const key = pid + ":" + size, ex = cart.find((i) => i.key === key);
     if (ex) ex.qty = Math.min(20, ex.qty + qty); else cart.push({ key, pid, size, qty });
     saveCart();
@@ -469,8 +512,10 @@
 
   /* ---------------- Checkout ---------------- */
   let delivery = "ship";
+  const cartItems = () => cart.map((it) => ({ id: `${it.pid}-${it.size}`, name: it.pid === "set" ? "Discovery Set" : P[it.pid].en, price: itemPrice(it), qty: it.qty }));
   function openCheckout() {
     if (!cart.length) { toast(T("购物车还是空的", "Your cart is empty")); return; }
+    track("InitiateCheckout", "begin_checkout", { value: subtotal(), items: cartItems() });
     const saved = store.get("is_customer", {});
     $("#checkoutView").innerHTML = `
       <h3 id="coTitle">${T("填写订单资料", "Your details")}</h3>
@@ -513,6 +558,7 @@
       items: cart.map((it) => ({ name: itemName(it), sub: itemSub(it), qty: it.qty, price: itemPrice(it) })),
       subtotal: subtotal(), status: "submitted"
     };
+    track("Lead", "generate_lead", { value: order.subtotal, items: cartItems() });
     const orders = store.get("is_orders", []); orders.unshift(order); store.set("is_orders", orders.slice(0, 30));
     cart = []; saveCart();
 
@@ -530,6 +576,8 @@
         <button class="btn wide" data-close style="color:var(--ink-2)">${T("继续逛逛", "Keep browsing")}</button>
       </div></div>`;
     $("#copyOrder").addEventListener("click", () => copy(text));
+    const waBtn = $("#checkoutView a[href^='https://wa.me']");
+    if (waBtn) waBtn.addEventListener("click", () => track("Contact", "contact_whatsapp", { value: order.subtotal }));
     bindClose($("#checkoutView"));
   }
   function orderText(o) {
@@ -611,4 +659,16 @@
   });
 
   applyLang(LANG, false);
+
+  // Cookie notice: only shown when a tracking ID is configured
+  (() => {
+    if (!TRACK.meta && !TRACK.ga) return;
+    const saved = store.get(consentKey, null);
+    if (saved === "yes") { loadTrackers(); return; }
+    if (saved === "no") return;
+    const bar = $("#consent");
+    bar.hidden = false;
+    $("#consentYes").addEventListener("click", () => { store.set(consentKey, "yes"); bar.hidden = true; loadTrackers(); });
+    $("#consentNo").addEventListener("click", () => { store.set(consentKey, "no"); bar.hidden = true; });
+  })();
 })();

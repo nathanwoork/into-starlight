@@ -22,10 +22,15 @@ Change the settings in **`config.js`**:
 | `prices.small` / `prices.large` | Price per candle (currently RM 139 small, RM 189 large) |
 | `setPrice` | Price of the four-cup Discovery Set. `null` charges 4 × the small price |
 | `whatsapp` | The number orders are sent to (country code + number, digits only, e.g. `60123456789`). If it's left empty, shoppers get a "copy order" button instead |
+| `metaPixelId` | Meta Pixel ID. When set, the site tracks PageView, ViewContent, AddToCart, InitiateCheckout, Lead (order submitted) and Contact (WhatsApp tapped) |
+| `ga4Id` | Google Analytics 4 Measurement ID (`G-…`). The matching GA4 events are sent too |
 | `email`, `instagram` | Optional footer contact links |
 | `announcement` / `announcementEn` | Text in the top bar, in Chinese and English |
 
 Product copy (hexagram, wishes, scent impressions, herbs) is in the `PRODUCTS` list at the top of `app.js`.
+
+## Tracking and cookies
+Trackers load only after the visitor taps Accept on the cookie notice. The notice only appears once a tracking ID is set.
 
 ## Files
 - `index.html`: page structure
