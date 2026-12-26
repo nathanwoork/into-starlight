@@ -11,7 +11,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=13">
+<link rel="stylesheet" href="styles.css?v=14">
+<script>
+  (function () { try {
+    var ok = ["rose", "twilight", "jade", "night", "moon"];
+    var q = new URLSearchParams(location.search).get("theme");
+    var t = ok.indexOf(q) > -1 ? q : localStorage.getItem("is_theme");
+    if (t && t !== "rose" && ok.indexOf(t) > -1) document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {} })();
+</script>
 </head>
 <body>
 
@@ -265,6 +273,15 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<button class="theme-fab" id="themeFab" type="button" aria-expanded="false" aria-controls="themePanel" aria-label="配色 / Colour theme" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.6 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7.3" r="1.2"/><circle cx="14.3" cy="7.3" r="1.2"/><circle cx="17" cy="10.8" r="1.2"/></svg>
+</button>
+<div class="theme-panel" id="themePanel" role="dialog" aria-label="配色 / Colour theme" hidden>
+  <h4><span data-l="zh">配色主题</span><span data-l="en">Colour theme</span></h4>
+  <p class="tp-note"><span data-l="zh">原型预览：切换整站配色，会记住你的选择。</span><span data-l="en">Prototype preview: switch the whole site's colours. Your choice is remembered.</span></p>
+  <div class="tp-list" id="themeList" role="radiogroup"></div>
+</div>
+
 <div class="consent" id="consent" role="dialog" aria-live="polite" aria-label="Cookies" hidden>
   <p><span data-l="zh">我们使用 Cookie 了解网站访问情况，并改进广告效果。</span><span data-l="en">We use cookies to understand site visits and improve our ads.</span></p>
   <div class="consent-btns">
@@ -273,7 +290,7 @@
   </div>
 </div>
 
-<script src="config.js?v=13"></script>
-<script src="app.js?v=13"></script>
+<script src="config.js?v=14"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

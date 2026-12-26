@@ -608,3 +608,96 @@ html.lang-en .qz-name h2 em{font-family:var(--zh-serif);font-weight:500;font-siz
 .ship-bar.done p{color:var(--teal);font-weight:500}
 .ship-bar.done .ship-track span{background:var(--teal)}
 .field-hint{display:block;font-size:12.5px;color:var(--ink-3);margin-top:2px}
+
+/* ===== Colour themes (prototype) =====
+   Each theme overrides the brand palette plus the hero / gift band colours.
+   Series colours (清静 rose, 晚安 lavender, 聚神 teal, 丰盛 amber) stay the same in every theme. */
+:root{
+  --accent-rgb:122,67,87;
+  --hero-1:#8C5166;--hero-2:#A86A7D;--hero-3:#C48D99;
+  --hero-glow:rgba(247,214,220,.55);--hero-shade:rgba(122,67,87,.6);
+  --hero-ink:#FFF5F0;--hero-ink-2:#FBE8E6;
+  --gift-1:#7A4357;--gift-2:#985C70;--gift-3:#A86A7D;
+  --shadow:0 18px 40px -22px rgba(var(--accent-rgb),.35);
+}
+html[data-theme="twilight"]{
+  --rose:#74618C;--rose-deep:#55446D;
+  --blush:#F1EDF6;--blush-2:#E1D9EC;--blush-3:#C8BBDA;
+  --paper:#FDFCFB;--cream:#F8F5F8;--sand:#EEEAF0;
+  --accent-rgb:85,68,109;
+  --hero-1:#3E3156;--hero-2:#5A4875;--hero-3:#7F6C99;
+  --hero-glow:rgba(225,214,240,.35);--hero-shade:rgba(40,28,60,.6);
+  --hero-ink:#F7F3FB;--hero-ink-2:#E4DDEF;
+  --gift-1:#3E3156;--gift-2:#55446D;--gift-3:#6E5B88;
+}
+html[data-theme="jade"]{
+  --rose:#2F5A50;--rose-deep:#1F3D37;
+  --blush:#E7EFEA;--blush-2:#D1DFD7;--blush-3:#B0C7BA;
+  --paper:#FBF8F2;--cream:#F6F2EA;--sand:#EEE8DD;
+  --ink:#27312D;--ink-2:#56625C;--ink-3:#8A948F;
+  --accent-rgb:31,61,55;
+  --hero-1:#1C332E;--hero-2:#26433C;--hero-3:#385B52;
+  --hero-glow:rgba(214,232,222,.2);--hero-shade:rgba(12,30,26,.6);
+  --hero-ink:#F6F2E8;--hero-ink-2:#DCE6DF;
+  --gift-1:#1C332E;--gift-2:#24403A;--gift-3:#30514A;
+}
+html[data-theme="night"]{
+  --rose:#46508A;--rose-deep:#2E3666;
+  --blush:#ECEDF6;--blush-2:#D8DBEE;--blush-3:#B9BEDD;
+  --paper:#FBFAF8;--cream:#F5F4F1;--sand:#ECEAE4;
+  --ink:#262A3A;--ink-2:#5A5E72;--ink-3:#8C8FA0;
+  --accent-rgb:46,54,102;
+  --hero-1:#141934;--hero-2:#242B57;--hero-3:#3D4682;
+  --hero-glow:rgba(200,205,240,.22);--hero-shade:rgba(8,10,26,.65);
+  --hero-ink:#F4F2FA;--hero-ink-2:#DADCF0;
+  --gift-1:#141934;--gift-2:#232A55;--gift-3:#333C74;
+}
+html[data-theme="moon"]{
+  --rose:#8A6B52;--rose-deep:#65503F;
+  --blush:#F3EDE5;--blush-2:#E7DDD0;--blush-3:#D4C5B2;
+  --paper:#FFFDF9;--cream:#F9F5EF;--sand:#F0EBE4;
+  --accent-rgb:101,80,63;
+  --hero-1:#5A493D;--hero-2:#76604E;--hero-3:#98826E;
+  --hero-glow:rgba(255,240,220,.3);--hero-shade:rgba(50,35,25,.5);
+  --hero-ink:#FFFAF3;--hero-ink-2:#F1E6D8;
+  --gift-1:#5A493D;--gift-2:#6C5747;--gift-3:#87705D;
+}
+/* use the theme variables where colours were fixed before */
+.site-header{border-bottom-color:rgba(var(--accent-rgb),.12)}
+.hero{color:var(--hero-ink);background:
+  radial-gradient(60% 80% at 78% 55%,var(--hero-glow),transparent 60%),
+  radial-gradient(50% 60% at 10% 100%,var(--hero-shade),transparent 70%),
+  linear-gradient(135deg,var(--hero-1) 0%,var(--hero-2) 48%,var(--hero-3) 100%)}
+.hero-sub{color:var(--hero-ink-2)}
+.btn-ghost-light{color:var(--hero-ink)}
+.gift{color:var(--hero-ink);background:
+  radial-gradient(60% 80% at 50% 0%,rgba(255,255,255,.12),transparent 60%),
+  linear-gradient(160deg,var(--gift-1),var(--gift-2) 60%,var(--gift-3))}
+.gift p:not(.kicker){color:var(--hero-ink-2)}
+.media-sky{background:linear-gradient(180deg,var(--cream) 0%,var(--blush) 50%,var(--sand) 100%)}
+.ls-thumb{box-shadow:0 4px 10px -4px rgba(var(--accent-rgb),.6)}
+body,.site-header,.hero,.gift,.band,.announce,.btn,.card,.quiz-card{transition:background-color .4s,color .4s,border-color .4s}
+
+/* theme picker */
+.theme-fab{position:fixed;left:16px;bottom:16px;z-index:55;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--paper);border:1px solid var(--blush-2);box-shadow:0 10px 24px -12px rgba(var(--accent-rgb),.55);transition:transform .2s}
+.theme-fab:hover{transform:translateY(-2px)}
+.theme-fab svg{width:22px;height:22px;fill:none;stroke:var(--rose-deep);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.theme-panel{position:fixed;left:16px;bottom:72px;z-index:56;width:min(300px,calc(100vw - 32px));padding:16px;border-radius:18px;background:var(--paper);border:1px solid var(--blush-2);box-shadow:0 24px 48px -24px rgba(var(--accent-rgb),.55)}
+.theme-panel[hidden]{display:none}
+.theme-panel h4{margin:0;font-family:var(--zh-serif);font-weight:600;font-size:15px;color:var(--ink)}
+.theme-panel .tp-note{font-size:12px;color:var(--ink-3);margin:2px 0 12px}
+.tp-list{display:grid;gap:6px}
+.tp-opt{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;text-align:left;padding:8px 10px;border-radius:12px;border:1.5px solid transparent;transition:background .2s,border-color .2s}
+.tp-opt:hover{background:var(--cream)}
+.tp-opt[aria-checked="true"]{border-color:var(--rose);background:var(--blush)}
+.tp-sw{width:44px;height:28px;border-radius:8px;display:flex;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.tp-sw i{flex:1}
+.tp-opt b{display:block;font-family:var(--zh-serif);font-weight:600;font-size:14px;color:var(--ink)}
+.tp-opt small{display:block;font-size:12px;color:var(--ink-3)}
+.tp-opt .tp-tick{font-size:13px;color:var(--rose);opacity:0}
+.tp-opt[aria-checked="true"] .tp-tick{opacity:1}
+body.consent-open .theme-fab{bottom:92px}
+body.consent-open .theme-panel{bottom:148px}
+@media (max-width:560px){body.consent-open .theme-fab{bottom:150px}body.consent-open .theme-panel{bottom:206px}}
+.hero-en{color:var(--hero-ink-2)}
+.hero h1{text-shadow:0 2px 18px rgba(var(--accent-rgb),.3)}

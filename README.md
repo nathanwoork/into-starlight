@@ -43,3 +43,10 @@ Trackers load only after the visitor taps Accept on the cookie notice. The notic
 - `app.js`: product data, candle illustrations (drawn in SVG), cart, checkout and order lookup
 - `assets/labels/`: the 45 mm cup-bottom label artwork
 - `assets/photos/`: product photos (placeholders). Replace `harmony.jpg`, `rest.jpg`, `abundance.jpg` and `focus.jpg` with real photos, plus the `-top.jpg` close-ups, keeping the same file names
+
+## Colour themes (prototype)
+A palette button in the bottom-left corner switches the whole site between five themes:
+星光粉 Starlight Rose (default), 暮紫 Twilight, 墨绿金 Jade & Gold, 星夜 Starry Night, 月白 Moonlit Sand.
+Each visitor's choice is remembered. A theme can also be opened by link, e.g. `?theme=jade`.
+In `config.js`, `defaultTheme` sets what first-time visitors see, and `showThemePicker: false` hides the button once a theme is chosen.
+The four series colours stay the same in every theme.

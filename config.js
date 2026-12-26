@@ -54,6 +54,11 @@ window.SHOP_CONFIG = {
   email: "",
   instagram: "",   // handle without @, e.g. "intostarlight"
 
+  // Colour themes (prototype): "rose", "twilight", "jade", "night" or "moon".
+  // defaultTheme is what first-time visitors see; set showThemePicker to false to hide the picker.
+  defaultTheme: "rose",
+  showThemePicker: true,
+
   announcement: "一烛一卦，一念一境 · 满 RM 250 全马免运费",
   announcementEn: "One candle, one hexagram · Free shipping in Malaysia from RM 250"
 };

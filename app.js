@@ -900,6 +900,57 @@
   }
   $$("[data-quiz-start]").forEach((a) => a.addEventListener("click", () => startQuiz(a.dataset.quizStart || "hero")));
 
+  /* ---------------- Colour themes (prototype) ---------------- */
+  const THEMES = [
+    { id: "rose", zh: "星光粉", en: "Starlight Rose", noteZh: "原版 · 取自蜡烛表", noteEn: "Original · from the candle sheet", sw: ["#A86A7D", "#985C70", "#F7E4E7", "#FFFCF9"], meta: "#985C70" },
+    { id: "twilight", zh: "暮紫", en: "Twilight", noteZh: "晚安系列的紫", noteEn: "The Rest series purple", sw: ["#5A4875", "#74618C", "#F1EDF6", "#FDFCFB"], meta: "#55446D" },
+    { id: "jade", zh: "墨绿金", en: "Jade & Gold", noteZh: "沉稳东方 · 墨绿配金", noteEn: "Deep jade with gold", sw: ["#26433C", "#2F5A50", "#C9974A", "#FBF8F2"], meta: "#1F3D37" },
+    { id: "night", zh: "星夜", en: "Starry Night", noteZh: "深蓝夜空与星光", noteEn: "Midnight blue and starlight", sw: ["#242B57", "#46508A", "#ECEDF6", "#FBFAF8"], meta: "#2E3666" },
+    { id: "moon", zh: "月白", en: "Moonlit Sand", noteZh: "暖白与陶土", noteEn: "Warm white and clay", sw: ["#76604E", "#8A6B52", "#F3EDE5", "#FFFDF9"], meta: "#65503F" }
+  ];
+  const themeIds = THEMES.map((t) => t.id);
+  let theme = (() => {
+    try {
+      const q = new URLSearchParams(location.search).get("theme");
+      if (themeIds.includes(q)) return q;
+      const saved = localStorage.getItem("is_theme");
+      if (themeIds.includes(saved)) return saved;
+    } catch (e) { /* storage unavailable */ }
+    return themeIds.includes(CFG.defaultTheme) ? CFG.defaultTheme : "rose";
+  })();
+  function applyTheme(id, save) {
+    theme = themeIds.includes(id) ? id : "rose";
+    const root = document.documentElement;
+    if (theme === "rose") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", theme);
+    let m = document.querySelector('meta[name="theme-color"]');
+    if (!m) { m = document.createElement("meta"); m.name = "theme-color"; document.head.appendChild(m); }
+    m.content = THEMES.find((t) => t.id === theme).meta;
+    if (save) { try { localStorage.setItem("is_theme", theme); } catch (e) { /* storage unavailable */ } }
+    $$("[data-theme-id]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.themeId === theme)));
+  }
+  function renderThemeList() {
+    const list = $("#themeList");
+    if (!list) return;
+    list.innerHTML = THEMES.map((t) => `<button type="button" role="radio" class="tp-opt" aria-checked="${t.id === theme}" data-theme-id="${t.id}">
+      <span class="tp-sw" aria-hidden="true">${t.sw.map((c) => `<i style="background:${c}"></i>`).join("")}</span>
+      <span><b>${T(t.zh, t.en)}</b><small>${T(t.noteZh, t.noteEn)}</small></span><span class="tp-tick" aria-hidden="true">✓</span></button>`).join("");
+    $$("[data-theme-id]", list).forEach((b) => b.addEventListener("click", () => {
+      applyTheme(b.dataset.themeId, true);
+      track(null, "theme_change", { extra: { theme: b.dataset.themeId } });
+    }));
+  }
+  (() => {
+    const fab = $("#themeFab"), panel = $("#themePanel");
+    if (!fab || CFG.showThemePicker === false) return;
+    fab.hidden = false;
+    const setOpen = (open) => { panel.hidden = !open; fab.setAttribute("aria-expanded", String(open)); };
+    fab.addEventListener("click", (e) => { e.stopPropagation(); setOpen(panel.hidden); });
+    document.addEventListener("click", (e) => { if (!panel.hidden && !panel.contains(e.target) && e.target !== fab) setOpen(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) { setOpen(false); fab.focus(); } });
+  })();
+  renderThemeList();
+  applyTheme(theme, false);
+
   /* ---------------- Language (中 / EN) ---------------- */
   const sw = $("#langSwitch");
   function applyLang(lang, save) {
@@ -912,7 +963,7 @@
     sw.setAttribute("aria-checked", String(LANG === "en"));
     $("#announceText").textContent = T(CFG.announcement || "一烛一卦，一念一境", CFG.announcementEn || "One candle, one hexagram. One thought, one world.");
     renderCollection(); renderSet(); renderFAQ();
-    renderGallery(); renderBuy(); renderCart(); renderQuiz();
+    renderGallery(); renderBuy(); renderCart(); renderQuiz(); renderThemeList();
     if ($("#trackModal").classList.contains("open")) renderTrack($("#trQ") ? $("#trQ").value : "");
   }
   // tap to flip; drag or swipe the switch left/right to choose
@@ -939,8 +990,8 @@
     if (saved === "yes") { loadTrackers(); return; }
     if (saved === "no") return;
     const bar = $("#consent");
-    bar.hidden = false;
-    $("#consentYes").addEventListener("click", () => { store.set(consentKey, "yes"); bar.hidden = true; loadTrackers(); });
-    $("#consentNo").addEventListener("click", () => { store.set(consentKey, "no"); bar.hidden = true; });
+    bar.hidden = false; document.body.classList.add("consent-open");
+    $("#consentYes").addEventListener("click", () => { store.set(consentKey, "yes"); bar.hidden = true; document.body.classList.remove("consent-open"); loadTrackers(); });
+    $("#consentNo").addEventListener("click", () => { store.set(consentKey, "no"); bar.hidden = true; document.body.classList.remove("consent-open"); });
   })();
 })();
