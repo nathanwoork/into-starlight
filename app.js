@@ -927,27 +927,21 @@
     m.content = THEMES.find((t) => t.id === theme).meta;
     if (save) { try { localStorage.setItem("is_theme", theme); } catch (e) { /* storage unavailable */ } }
     $$("[data-theme-id]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.themeId === theme)));
+    const on = $(`#themeList [data-theme-id="${theme}"]`), list = $("#themeList");
+    if (on && list && list.scrollWidth > list.clientWidth) list.scrollTo({ left: Math.max(0, on.offsetLeft - list.offsetLeft - 24), behavior: save ? "smooth" : "auto" });
   }
   function renderThemeList() {
     const list = $("#themeList");
     if (!list) return;
-    list.innerHTML = THEMES.map((t) => `<button type="button" role="radio" class="tp-opt" aria-checked="${t.id === theme}" data-theme-id="${t.id}">
-      <span class="tp-sw" aria-hidden="true">${t.sw.map((c) => `<i style="background:${c}"></i>`).join("")}</span>
-      <span><b>${T(t.zh, t.en)}</b><small>${T(t.noteZh, t.noteEn)}</small></span><span class="tp-tick" aria-hidden="true">✓</span></button>`).join("");
+    list.innerHTML = THEMES.map((t) => `<button type="button" role="radio" class="tb-opt" aria-checked="${t.id === theme}" data-theme-id="${t.id}" title="${T(t.noteZh, t.noteEn)}">
+      <span class="tb-sw" aria-hidden="true" style="background:linear-gradient(135deg,${t.sw[0]} 0 50%,${t.sw[2]} 50% 100%)"></span><span class="tb-name">${T(t.zh, t.en)}</span></button>`).join("");
     $$("[data-theme-id]", list).forEach((b) => b.addEventListener("click", () => {
+      if (b.dataset.themeId === theme) return;
       applyTheme(b.dataset.themeId, true);
       track(null, "theme_change", { extra: { theme: b.dataset.themeId } });
     }));
   }
-  (() => {
-    const fab = $("#themeFab"), panel = $("#themePanel");
-    if (!fab || CFG.showThemePicker === false) return;
-    fab.hidden = false;
-    const setOpen = (open) => { panel.hidden = !open; fab.setAttribute("aria-expanded", String(open)); };
-    fab.addEventListener("click", (e) => { e.stopPropagation(); setOpen(panel.hidden); });
-    document.addEventListener("click", (e) => { if (!panel.hidden && !panel.contains(e.target) && e.target !== fab) setOpen(false); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) { setOpen(false); fab.focus(); } });
-  })();
+  if ($("#themeBar") && CFG.showThemePicker !== false) $("#themeBar").hidden = false;
   renderThemeList();
   applyTheme(theme, false);
 
@@ -990,8 +984,8 @@
     if (saved === "yes") { loadTrackers(); return; }
     if (saved === "no") return;
     const bar = $("#consent");
-    bar.hidden = false; document.body.classList.add("consent-open");
-    $("#consentYes").addEventListener("click", () => { store.set(consentKey, "yes"); bar.hidden = true; document.body.classList.remove("consent-open"); loadTrackers(); });
-    $("#consentNo").addEventListener("click", () => { store.set(consentKey, "no"); bar.hidden = true; document.body.classList.remove("consent-open"); });
+    bar.hidden = false;
+    $("#consentYes").addEventListener("click", () => { store.set(consentKey, "yes"); bar.hidden = true; loadTrackers(); });
+    $("#consentNo").addEventListener("click", () => { store.set(consentKey, "no"); bar.hidden = true; });
   })();
 })();
