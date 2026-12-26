@@ -10,66 +10,64 @@
   /* ---------------- Product data (from the candle sheet) ---------------- */
   const PRODUCTS = [
     {
-      id: "harmony", zh: "清净", en: "Harmony", code: "H3",
+      id: "harmony", zh: "清静", en: "Harmony", code: "H3",
       c: "#985C70", soft: "#F8ECF0", label: "assets/labels/harmony.png",
-      words: "Purify · Balance · Peace",
-      line: "空间有序，内心有静，万物归于和谐。",
-      benefit: "清净空间 · 守护平和 · 和谐共处",
-      notes: [["雪松", "温暖沉稳", "主调"], ["薰衣草", "柔和花香", "中调"], ["檀香", "静心木香", "底调"]],
-      herbs: [["艾草", "净化与空间守护"], ["玫瑰", "爱与接纳"], ["岩兰草", "守护结界，安全感"], ["甘草", "和谐，内在平衡"]],
-      crystals: [["七彩水晶组合", "整合、和谐，全频提升，情绪调节"]],
-      who: "乔迁、家中常有访客，或想为客厅与接待空间营造平静氛围的人。",
-      quote: ["地天通泰，磁场澄净。", "净化的是空间，安定的是心。"], gua: "泰卦 · 地天泰",
+      gua: "地天泰", guaQuote: "天地交，泰。", guaLines: [0, 0, 0, 1, 1, 1],
+      lines: ["地天通泰，磁场澄净。", "草本相伴，寄寓一份由外而内的守护。"],
+      intents: ["净化空间，舒缓不安。", "守护一方，心有所安。", "心生爱意，学会接纳。"],
+      wish: "愿你在这一方清静之中，感受到被守护的安心，让爱与接纳在心中自然生长，回归内在的平衡与和谐。",
+      scent: "薰衣草的柔和花香，轻轻绕在雪松与檀香的木香里。",
+      herbs: ["艾草", "玫瑰", "岩兰草", "甘草"],
+      intro: "安顿空间",
       chips: ["#A57CC0", "#86C2A2", "#ECE6F2", "#D597A9", "#F0CF77", "#92B8DB", "#DB8C7D"],
-      herbsC: ["#7C8B4E", "#C25A70", "#A8946A", "#E39A52"],
-      when: "暮", whenEn: "Dusk", slot: "傍晚回家 · 待客"
+      herbsC: ["#7C8B4E", "#C25A70", "#A8946A", "#E39A52"]
     },
     {
       id: "rest", zh: "晚安", en: "Rest", code: "R4-B",
       c: "#74618C", soft: "#F2EEF7", label: "assets/labels/rest.png",
-      words: "Calm · Ground · Restore",
-      line: "让白天的纷扰慢慢沉淀，让身心回到安宁。",
-      benefit: "放下思绪 · 安抚情绪 · 滋养自己",
-      notes: [["薰衣草", "宁静花香", "主调"], ["雪松", "温暖木香", "中调"], ["橙花", "柔和花香", "点缀"], ["岩兰草", "沉稳根香", "底调"], ["广藿香", "土香、安定感", "底调"]],
-      herbs: [["薰衣草", "放松，清理，安神"], ["洋甘菊", "安抚，安眠"], ["岩兰草", "安定，安全感"]],
-      crystals: [["紫水晶", "净化，内在平静"], ["青金石", "精神安定，直觉"]],
-      who: "睡前思绪较多、生活节奏紧凑，想营造宁静睡前氛围的人。",
-      quote: ["一阳来复，夜养其根。", "夜了，该歇了，把一天轻轻收好。"], gua: "复卦 · 地雷复",
+      gua: "地雷复", guaQuote: "雷在地中，复。", guaLines: [0, 0, 0, 0, 0, 1],
+      lines: ["一阳来复，夜养其根。", "草本相伴，寄寓一段由松至静的过程。"],
+      intents: ["放松身心，舒缓不安。", "感受安稳，温柔安抚。", "心神安宁，安然入眠。"],
+      wish: "愿你在柔和的烛光与草本的安抚中，卸下一日的疲惫，放下心中的牵挂，在安心与宁静中沉沉睡去，迎接明日的新生。",
+      scent: "薰衣草与橙花交织，温暖的雪松下，隐约透出一缕泥土气息。",
+      herbs: ["薰衣草", "洋甘菊", "岩兰草"],
+      note: "请在睡前熄灭蜡烛。",
+      intro: "静养身心",
       chips: ["#8E6BB4", "#B79DD3", "#2F4C9F", "#3F60BC", "#CDBDE3", "#6E55A0"],
-      herbsC: ["#8C78B8", "#E7CF84", "#D98A3D", "#B5876B"],
-      when: "夜", whenEn: "Night", slot: "睡前 · 冥想"
-    },
-    {
-      id: "abundance", zh: "丰盛", en: "Abundance", code: "F1",
-      c: "#9B6625", soft: "#FAF1E5", label: "assets/labels/abundance.png",
-      words: "Clarity · Ground · Prosper",
-      line: "心有方向，脚下有根，丰盛自然而来。",
-      benefit: "迎接机遇 · 稳固根基 · 丰盛成长",
-      notes: [["雪松", "沉稳木香", "主调"], ["佛手柑", "明亮柑橘香", "中调"], ["岩兰草", "沉稳根香", "底调"], ["檀香", "柔和静心", "底调"]],
-      herbs: [["桂花", "好人缘，贵人缘与丰盛"], ["迷迭香", "清晰思绪，专注与方向"], ["岩兰草", "扎根，稳定，财富基础稳固"]],
-      crystals: [["黄玉", "显化力，财富吸引（正财）"], ["黄水晶", "丰盛，自信，阳光能量"], ["虎眼石", "决断与行动，财富守护"]],
-      who: "创业者、经营者、销售人员，以及想厘清事业方向的人。",
-      quote: ["火天大有，光明普照。", "日间富足，让丰盛从光里聚拢。"], gua: "大有卦 · 火天大有",
-      chips: ["#E8B544", "#F4D47F", "#7B4A21", "#5B3517", "#F8E8B4", "#A5652B"],
-      herbsC: ["#E9A23B", "#6E8B4E", "#C98A3A", "#B5876B"],
-      when: "晨", whenEn: "Dawn", slot: "开工 · 洽谈之前"
+      herbsC: ["#8C78B8", "#E7CF84", "#D98A3D", "#B5876B"]
     },
     {
       id: "focus", zh: "聚神", en: "Focus", code: "F9", trial: true,
       c: "#416F64", soft: "#EAF3F0", label: "assets/labels/focus.png",
-      words: "Awaken · Focus · Flow",
-      line: "收回散落的思绪，将心神凝聚于当下。",
-      benefit: "清晰思考 · 凝聚心神 · 专注当下",
-      notes: [["柠檬", "明亮柑橘香", "主调"], ["迷迭香", "草本香", "主调"], ["雪松", "稳住木质基调", "中调"], ["檀香", "沉静木香", "底调"], ["薄荷", "微凉、通透", "点缀"]],
-      herbs: [["迷迭香", "专注清脑，断除杂念，激发直觉"], ["广藿香", "稳定、归地"], ["岩兰草", "扎根，稳定情绪"]],
-      crystals: [["彩萤石", "清晰、专注，净化"]],
-      who: "学生、备考人士、创作者及需要长时间专注的项目工作者。",
-      quote: ["艮山止定，心聚一处。", "需要专注的时候，把散掉的心收回来。"], gua: "艮卦 · 艮为山",
+      gua: "艮为山", guaQuote: "兼山，艮。", guaLines: [1, 0, 0, 1, 0, 0],
+      lines: ["山静心定，神凝意专。", "草本相伴，寄寓一份由定而明的力量。"],
+      intents: ["断除杂念，收摄心神。", "醒脑凝神，专注当下。", "稳定思绪，内在自明。"],
+      wish: "愿你在纷繁的日常中，寻得一份如山的沉稳，让思绪在安定中渐渐清晰，让内在的直觉自然浮现。",
+      scent: "柠檬的明亮衬着迷迭香的清新，一丝薄荷微凉，落在沉静的木香里。",
+      herbs: ["迷迭香", "岩兰草", "广藿香"],
+      intro: "凝聚心神",
       chips: ["#8DCBB3", "#B79CD8", "#E5F1EC", "#73A9CB", "#A07FC2", "#5FAE95"],
-      herbsC: ["#6E8B4E", "#8A6A45", "#A7B86A", "#B5876B"],
-      when: "日", whenEn: "Day", slot: "工作 · 备考 · 创作"
+      herbsC: ["#6E8B4E", "#8A6A45", "#A7B86A", "#B5876B"]
+    },
+    {
+      id: "abundance", zh: "丰盛", en: "Abundance", code: "F1",
+      c: "#9B6625", soft: "#FAF1E5", label: "assets/labels/abundance.png",
+      gua: "火天大有", guaQuote: "火在天上，大有。", guaLines: [1, 0, 1, 1, 1, 1],
+      lines: ["如日中天，光照万物。", "三味草本，寄寓三重祝愿。"],
+      intents: ["广结善缘，迎来机遇。", "思绪清明，明辨取舍。", "财富扎根，长久丰盈。"],
+      wish: "愿你在人与人的相遇中遇见契机，于纷繁的选择中看清方向，让每一份耕耘所得的财富，都能扎根、累积，长久丰盈。",
+      scent: "佛手柑为沉稳的雪松添了一抹明亮，檀香与岩兰草留下温润的余韵。",
+      herbs: ["桂花", "迷迭香", "岩兰草"],
+      intro: "走向丰盛",
+      chips: ["#E8B544", "#F4D47F", "#7B4A21", "#5B3517", "#F8E8B4", "#A5652B"],
+      herbsC: ["#E9A23B", "#6E8B4E", "#C98A3A", "#B5876B"]
     }
   ];
+  // Hexagram glyph: lines listed top to bottom, 1 = solid (阳), 0 = broken (阴)
+  const guaSVG = (p, w = 72) => `<svg class="gua" viewBox="0 0 72 60" width="${w}" aria-label="${p.gua}卦" role="img">${p.guaLines.map((l, i) => {
+    const y = i * 10 + 1;
+    return l ? `<rect x="0" y="${y}" width="72" height="5.5" fill="${p.c}"/>` : `<rect x="0" y="${y}" width="31" height="5.5" fill="${p.c}"/><rect x="41" y="${y}" width="31" height="5.5" fill="${p.c}"/>`;
+  }).join("")}</svg>`;
   PRODUCTS.forEach((p) => { p.photo = `assets/photos/${p.id}.jpg`; p.top = `assets/photos/${p.id}-top.jpg`; });
   const P = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]));
   const SIZES = {
@@ -206,13 +204,15 @@
 
   // hero sparkle stars
   (() => {
-    const box = $(".hero-stars"), r = rng("stars");
-    for (let i = 0; i < 26; i++) {
-      const s = document.createElement("i");
-      s.textContent = "✦";
-      s.style.cssText = `left:${(r() * 100).toFixed(1)}%;top:${(r() * 100).toFixed(1)}%;font-size:${(6 + r() * 10).toFixed(0)}px;animation-delay:${(r() * 4).toFixed(2)}s`;
-      box.appendChild(s);
-    }
+    $$(".hero-stars").forEach((box, k) => {
+      const r = rng("stars" + k);
+      for (let i = 0; i < 26; i++) {
+        const s = document.createElement("i");
+        s.textContent = "✦";
+        s.style.cssText = `left:${(r() * 100).toFixed(1)}%;top:${(r() * 100).toFixed(1)}%;font-size:${(6 + r() * 10).toFixed(0)}px;animation-delay:${(r() * 4).toFixed(2)}s`;
+        box.appendChild(s);
+      }
+    });
   })();
 
   // split 1 visual
@@ -222,54 +222,28 @@
     m.innerHTML = `<img src="${P.abundance.photo}" alt="丰盛 Abundance 蜡烛：蜡面点缀黄水晶、虎眼石与桂花" loading="lazy"><img class="sticker" src="${P.abundance.label}" alt="" loading="lazy">`;
   })();
 
-  // split 2: day arc
-  (() => {
-    const order = ["abundance", "focus", "harmony", "rest"], angs = [162, 116, 64, 18];
-    const pt = (a) => [200 + 138 * Math.cos(a * Math.PI / 180), 282 - 138 * Math.sin(a * Math.PI / 180)];
-    let nodes = "";
-    order.forEach((id, i) => {
-      const p = P[id], [x, y] = pt(angs[i]), up = i === 1 || i === 2;
-      const ty = up ? y - 62 : y + 58;
-      nodes += `<circle cx="${x}" cy="${y}" r="36" fill="#fff" fill-opacity=".88" stroke="${p.c}" stroke-opacity=".4"/>
-        <clipPath id="dc${i}"><circle cx="${x}" cy="${y}" r="33"/></clipPath><image href="${p.top}" x="${x - 33}" y="${y - 33}" width="66" height="66" clip-path="url(#dc${i})" preserveAspectRatio="xMidYMid slice"/>
-        <text x="${x}" y="${ty}" text-anchor="middle" font-family="Noto Serif SC,serif" font-weight="600" font-size="14" fill="${p.c}">${p.when} · ${p.zh}</text>
-        <text x="${x}" y="${ty + 17}" text-anchor="middle" font-family="Cormorant Garamond,serif" font-style="italic" font-size="13" fill="#6E5853">${p.en}</text>`;
-    });
-    const r = rng("night"); let nightStars = "";
-    for (let i = 0; i < 14; i++) nightStars += star4(250 + r() * 140, 30 + r() * 140, 1.5 + r() * 3, "#B9A6D3");
-    $("#dayArc").innerHTML = `<svg viewBox="0 0 400 400" style="width:100%;height:100%" aria-hidden="true">
-      ${nightStars}
-      <g transform="translate(52 58)"><circle r="20" fill="#F6CF7E" opacity=".35"/><circle r="12" fill="#EDB75A"/>${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<path d="M${(17 * Math.cos(a * Math.PI / 180)).toFixed(1)} ${(17 * Math.sin(a * Math.PI / 180)).toFixed(1)}L${(23 * Math.cos(a * Math.PI / 180)).toFixed(1)} ${(23 * Math.sin(a * Math.PI / 180)).toFixed(1)}" stroke="#E0A84A" stroke-width="2" stroke-linecap="round"/>`).join("")}</g>
-      <g transform="translate(350 58)"><path d="M6 -16A16 16 0 1 0 14 12 13 13 0 1 1 6 -16Z" fill="#9C88BF"/></g>
-      <path d="M62 282A138 138 0 0 1 338 282" fill="none" stroke="#C9974A" stroke-width="1.4" stroke-dasharray="3 6"/>
-      <path d="M24 282H376" stroke="#C9974A" stroke-opacity=".35"/>
-      ${nodes}</svg>`;
-    $("#dayList").innerHTML = order.map((id) => {
-      const p = P[id];
-      return `<li style="--c:${p.c};--c-soft:${p.soft}"><span class="when">${p.whenEn}</span><span class="what">${p.zh} ${p.en} <small>${p.slot}</small></span></li>`;
-    }).join("");
-  })();
-
-  // collection cards
+  // collection: tabs + cards
+  $("#collTabs").innerHTML = PRODUCTS.map((p) => `<a href="#s-${p.id}" style="--c:${p.c}">${p.zh}</a>`).join("");
   $("#collGrid").innerHTML = PRODUCTS.map((p) => `
-    <article class="card" style="--c:${p.c};--c-soft:${p.soft}">
+    <article class="card" id="s-${p.id}" style="--c:${p.c};--c-soft:${p.soft}">
       ${p.trial ? '<span class="badge">小杯试作</span>' : ""}
-      <div class="card-photo"><img src="${p.photo}" alt="${p.zh} ${p.en} 蜡烛" width="864" height="1152"></div>
-      <img class="label-img" src="${p.label}" alt="${p.en} 杯底标签：${p.words}" width="92" height="92">
-      <h3>${p.zh}</h3><p class="en">${p.en}</p>
-      <p class="line">${p.line}</p>
-      <dl>
-        <div><dt>${ICON.herb}</dt><dd><b>草本药材</b>${p.herbs.map((h) => h[0]).join(" · ")}</dd></div>
-        <div><dt>${ICON.drop}</dt><dd><b>植物精油</b>${p.notes.map((n) => n[0]).join(" · ")}</dd></div>
-        <div><dt>${ICON.crystal}</dt><dd><b>能量水晶</b>${p.crystals.map((c) => c[0]).join(" · ")}</dd></div>
-      </dl>
-      <p class="benefit">${p.benefit}</p>
-      <button class="pick" data-pick="${p.id}">选这款 · ${money(priceOf("small"))} 起</button>
+      ${guaSVG(p)}
+      <h3>${p.zh} <em>${p.en}</em></h3>
+      <p class="gua-line">${p.gua}<span>「${p.guaQuote}」</span></p>
+      <p class="c-lines">${p.lines.join("<br>")}</p>
+      <hr>
+      <p class="c-intents">${p.intents.join("<br>")}</p>
+      <hr>
+      <p class="c-wish">${p.wish}</p>
+      <hr>
+      <dl class="c-facts"><dt>香气印象</dt><dd>${p.scent}</dd><dt>选用草本</dt><dd>${p.herbs.join("、")}</dd></dl>
+      ${p.note ? `<p class="c-note">${p.note}</p>` : ""}
+      <button class="pick" data-pick="${p.id}">选购${p.zh} · ${money(priceOf("small"))} 起</button>
     </article>`).join("");
   $$("[data-pick]").forEach((b) => b.addEventListener("click", () => { select(b.dataset.pick); $("#shop").scrollIntoView({ behavior: "smooth" }); }));
 
   /* ---------------- Buy box ---------------- */
-  const state = { pid: "harmony", size: "small", qty: 1, view: "photo", tab: "notes" };
+  const state = { pid: "harmony", size: "small", qty: 1, view: "photo", tab: "scent" };
   const VIEWS = [["photo", "产品照"], ["top", "蜡面细节"], ["front", "插画"], ["label", "杯底标签"]];
 
   function stageHTML(p, v) {
@@ -290,23 +264,22 @@
     const p = P[state.pid];
     $$(".tab-head button").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
     let h = "";
-    if (state.tab === "notes") h = p.notes.map(([n, d, l]) => `<div class="note-row"><span class="dot"></span><span><b>${n}</b> <span>${d}</span></span><span class="lvl">${l}</span></div>`).join("");
-    if (state.tab === "herbs") h = p.herbs.map(([n, d]) => `<div class="note-row"><span class="dot"></span><span><b>${n}</b> <span>${d}</span></span><span></span></div>`).join("");
-    if (state.tab === "crystals") h = p.crystals.map(([n, d]) => `<div class="note-row"><span class="dot"></span><span><b>${n}</b> <span>${d}</span></span><span></span></div>`).join("");
-    if (state.tab === "who") h = `<p class="who">${p.who}</p>`;
+    if (state.tab === "scent") h = `<p class="who">${p.scent}</p>`;
+    if (state.tab === "herbs") h = p.herbs.map((n) => `<div class="note-row"><span class="dot"></span><span><b>${n}</b></span><span></span></div>`).join("");
+    if (state.tab === "gua") h = `<div class="gua-tab">${guaSVG(p, 54)}<p class="who"><b>${p.gua}</b>「${p.guaQuote}」<br>${p.lines.join("<br>")}</p></div>`;
     $("#tabBody").innerHTML = h;
   }
   function renderBuy() {
     const p = P[state.pid], box = $(".buybox");
     if (!sizesFor(p).includes(state.size)) state.size = "small";
     box.style.setProperty("--pc", p.c); box.style.setProperty("--pc-soft", p.soft);
-    $("#pCode").textContent = `${p.code} · 已选配方`;
+    $("#pCode").innerHTML = `${guaSVG(p, 22)}${p.gua}　「${p.guaQuote}」`;
     $("#pTrial").hidden = !p.trial;
     $("#pZh").textContent = p.zh; $("#pEn").textContent = p.en;
     $("#pPrice").textContent = money(priceOf(state.size));
     $("#pPriceNote").textContent = `${SIZES[state.size].zh} ${SIZES[state.size].g}`;
-    $("#pTagline").textContent = p.line;
-    $("#pBullets").innerHTML = [p.benefit.split(" · ").join("，"), `${p.words}`, "天然大豆蜡 · 植物精油 5% · 草本药材 · 能量水晶"].map((t) => `<li>${t}</li>`).join("");
+    $("#pTagline").textContent = p.lines[0];
+    $("#pBullets").innerHTML = p.intents.map((t) => `<li>${t}</li>`).join("");
     $("#scentName").textContent = `${p.zh} ${p.en}`;
     $("#swatches").innerHTML = PRODUCTS.map((q) => `<button class="swatch" role="radio" aria-checked="${q.id === p.id}" aria-label="${q.zh} ${q.en}" style="--c:${q.c};--c-soft:${q.soft}" data-scent="${q.id}"><span>${q.zh}</span></button>`).join("");
     $$("[data-scent]").forEach((b) => b.addEventListener("click", () => select(b.dataset.scent)));
@@ -318,7 +291,7 @@
         <span class="sp">${off ? "—" : money(priceOf(k))}</span></button>`;
     }).join("");
     $$("[data-size]").forEach((b) => b.addEventListener("click", () => { if (b.disabled) return; state.size = b.dataset.size; renderBuy(); }));
-    $("#pQuote").innerHTML = `${p.quote[0]}<br>${p.quote[1]}<small>${p.gua}</small>`;
+    $("#pQuote").innerHTML = `${p.wish}${p.note ? `<small>${p.note}</small>` : ""}`;
     renderTab();
   }
   function select(id) { state.pid = id; state.view = "photo"; renderGallery(); renderBuy(); }
@@ -335,23 +308,23 @@
   (() => {
     const full = priceOf("small") * PRODUCTS.length, sp = CFG.setPrice || full;
     $("#setCard").innerHTML = `
-      <div class="set-art">${PRODUCTS.map((p) => `<img src="${p.top}" alt="${p.zh}" loading="lazy">`).join("")}</div>
-      <div><h3>四款小杯组合 <small>The Discovery Set</small></h3>
-      <p>清净、晚安、丰盛、聚神各一杯（小杯 55 g）。一次认识四种香气与能量，也适合作为礼物。</p></div>
+      <div class="set-art">${PRODUCTS.map((p) => `<img src="${p.top}" alt="${p.zh}">`).join("")}</div>
+      <div><h3>四大系列小杯组合 <small>The Discovery Set</small></h3>
+      <p>清静、晚安、聚神、丰盛各一杯（小杯 55 g）。送给自己，也送给心中惦念的人。</p></div>
       <div class="set-buy"><p>${sp < full ? `<span class="set-was">${money(full)}</span>` : ""}<span class="set-price">${money(sp)}</span></p>
       <button class="btn btn-dark" id="addSet" style="margin-top:8px">加入购物车</button></div>`;
-    $("#addSet").addEventListener("click", () => { addToCart("set", "small", 1); toast("已加入购物车 · 四款小杯组合"); });
+    $("#addSet").addEventListener("click", () => { addToCart("set", "small", 1); toast("已加入购物车 · 四大系列小杯组合"); });
   })();
 
   /* ---------------- FAQ ---------------- */
   const FAQ = [
-    ["蜡烛由哪些材料制成？", "天然大豆蜡、植物精油（精油浓度为蜡与精油总重的 5%）、干燥草本药材，以及点缀在蜡面的天然水晶碎。每款的草本与水晶搭配都不同，详见上方“系列介绍”。"],
-    ["小杯和大杯有什么不同？", "小杯 55 g，适合初次尝试、送礼或书桌等小空间；大杯 140 g，适合客厅、卧室日常长期使用。聚神 Focus 目前为小杯试作款，大杯将于配方定稿后推出。"],
-    ["第一次点燃要注意什么？", "第一次点燃时，请让表面的蜡完全融化至杯缘再熄灭，可避免中间凹陷成“隧道”。每次点燃前把烛芯修剪至约 5 mm，单次燃烧建议不超过 4 小时。"],
-    ["蜡面的草本和水晶安全吗？", "草本与水晶是装饰与能量寓意的一部分。点燃时若有草本或水晶靠近火焰，请先用镊子轻轻移开。请勿让蜡烛在无人看管时燃烧，并远离儿童、宠物、窗帘及其他易燃物。燃尽后，水晶可清洗后留存。"],
-    ["如何下单与付款？", "选好香型和尺寸后加入购物车，填写联系方式与地址并提交。我们会通过 WhatsApp 与你确认订单、运费与付款方式，确认后安排制作与寄出。"],
-    ["可以作为礼物吗？", "可以。下单时在备注中写下送礼需求或想附上的话，我们会在确认订单时与你沟通。四款小杯组合也很适合作为礼物。"],
-    ["“能量”是什么意思？", "每款蜡烛的草本、水晶与卦象寓意来自传统文化，配合香气，帮助你为不同时刻营造氛围。它们仅供身心放松参考，不能替代医疗建议。"]
+    ["什么是药材能量蜡烛？", "融合东方中草药智慧与西方植物精油，以天然大豆蜡为载体，结合水晶的传统能量寓意，融入《易经》的卦象与哲理。在烛光、草本与香气的相互呼应中，营造一个调频、转念与自我疗愈的空间。"],
+    ["四大系列该怎么选？", "清静（地天泰）安顿空间；晚安（地雷复）静养身心；聚神（艮为山）凝聚心神；丰盛（火天大有）走向丰盛。循着古老的东方智慧，寻找此刻与你心境相应的那一盏烛光。"],
+    ["小杯和大杯有什么不同？", "小杯 55 g，大杯 140 g。聚神 Focus 目前为小杯试作款。"],
+    ["点燃时要注意什么？", "第一次点燃时，请让表面的蜡完全融化至杯缘再熄灭。每次点燃前把烛芯修剪至约 5 mm。蜡面的草本或水晶若靠近火焰，请先用镊子轻轻移开。请勿让蜡烛在无人看管时燃烧，并远离儿童、宠物及易燃物。晚安系列请在睡前熄灭蜡烛。"],
+    ["如何下单与付款？", "选好系列和尺寸后加入购物车，填写联系方式与地址并提交。我们会通过 WhatsApp 与你确认订单、运费与付款方式。"],
+    ["可以作为礼物吗？", "一盏烛光，一份祝愿。送给自己，也送给心中惦念的人。下单时可在备注中写下送礼需求，我们会在确认订单时与你沟通。"],
+    ["香气与卦象寓意", "香气描述为主观印象。草本与卦象承载传统寓意与美好祝愿，个人感受因人而异。"]
   ];
   $("#faqList").innerHTML = FAQ.map(([q, a], i) => `
     <div class="qa"><button aria-expanded="false" aria-controls="ans${i}"><span class="qmark">?</span>${q}<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -377,8 +350,8 @@
   };
   let cart = store.get("is_cart", []);
   const itemPrice = (it) => (it.pid === "set" ? (CFG.setPrice || priceOf("small") * 4) : priceOf(it.size));
-  const itemName = (it) => (it.pid === "set" ? "四款小杯组合" : `${P[it.pid].zh} ${P[it.pid].en}`);
-  const itemSub = (it) => (it.pid === "set" ? "清净 · 晚安 · 丰盛 · 聚神 各 55 g" : `${SIZES[it.size].zh} ${SIZES[it.size].g}`);
+  const itemName = (it) => (it.pid === "set" ? "四大系列小杯组合" : `${P[it.pid].zh} ${P[it.pid].en}`);
+  const itemSub = (it) => (it.pid === "set" ? "清静 · 晚安 · 聚神 · 丰盛 各 55 g" : `${SIZES[it.size].zh} ${SIZES[it.size].g}`);
   const itemThumb = (it) => (it.pid === "set" ? PRODUCTS.map((p) => `<img src="${p.top}" alt="">`).join("") : `<img src="${P[it.pid].top}" alt="">`);
   const subtotal = () => cart.reduce((s, it) => s + itemPrice(it) * it.qty, 0);
   const count = () => cart.reduce((s, it) => s + it.qty, 0);
@@ -538,7 +511,7 @@
   let tt;
   function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 2400); }
 
-  $$(".feature, .split-media, .split-copy, .ritual, .card, .gallery, .buybox, .set-card, .faq").forEach((el) => el.classList.add("reveal"));
+  $$(".feature, .split-media, .split-copy, .card, .gallery, .buybox, .set-card, .faq, .gift-inner").forEach((el) => el.classList.add("reveal"));
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
     $$(".reveal").forEach((el) => io.observe(el));
@@ -546,7 +519,7 @@
 
   // nav highlight
   const navLinks = $$(".main-nav a[href^='#']");
-  const secs = ["top", "collection", "shop"].map((id) => document.getElementById(id));
+  const secs = ["top", "story", "collection", "shop", "gift"].map((id) => document.getElementById(id));
   window.addEventListener("scroll", () => {
     const y = window.scrollY + 120; let cur = "top";
     secs.forEach((s) => { if (s && s.offsetTop <= y) cur = s.id; });

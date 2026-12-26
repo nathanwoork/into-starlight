@@ -1,6 +1,6 @@
-# Into Starlight · 手工草本精油能量蜡烛
+# Into Starlight · 药材能量蜡烛
 
-Shop homepage for Into Starlight handcrafted herbal aroma candles. It covers the four scents: 清净 Harmony · 晚安 Rest · 丰盛 Abundance · 聚神 Focus.
+Shop homepage for Into Starlight handcrafted herbal aroma candles. It covers the four series: 清静 Harmony · 晚安 Rest · 聚神 Focus · 丰盛 Abundance.
 
 It's a static site with no build step: plain HTML, CSS and JavaScript, served by GitHub Pages.
 
@@ -22,7 +22,7 @@ Change the settings in **`config.js`**:
 | `email`, `instagram` | Optional footer contact links |
 | `announcement` | Text in the top bar |
 
-Product copy (herbs, notes, crystals, quotes) is in the `PRODUCTS` list at the top of `app.js`.
+Product copy (hexagram, wishes, scent impressions, herbs) is in the `PRODUCTS` list at the top of `app.js`.
 
 ## Files
 - `index.html`: page structure

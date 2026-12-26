@@ -405,3 +405,63 @@ p{margin:0}
 .line-item .thumb img{width:100%;height:100%;object-fit:cover}
 .line-item .thumb.grid{display:grid;grid-template-columns:1fr 1fr}
 .line-item .thumb>img{width:100%}
+
+/* ===== Copy rewrite (Dec 2026): story, 四大系列 cards, gift ===== */
+.hero h1{font-size:clamp(40px,5.6vw,72px);font-weight:500;letter-spacing:.14em;line-height:1.35}
+.hero-sub{font-size:17px;letter-spacing:.12em;margin-top:22px}
+.split-copy .mt{margin-top:14px}
+.story-close{margin-top:22px;padding-left:16px;border-left:2px solid var(--gold-2);font-family:var(--zh-serif);font-size:16px;line-height:2;color:var(--ink)}
+.feature p{max-width:200px}
+
+.coll-intro{text-align:center;font-family:var(--zh-serif);color:var(--ink-2);line-height:2.1;margin:-14px auto 26px;letter-spacing:.08em}
+.coll-intro p+p{margin-top:14px;font-size:15px}
+.coll-tabs{display:flex;justify-content:center;margin:0 auto 36px}
+.coll-tabs a{padding:6px 34px;font-family:var(--zh-serif);font-size:16px;letter-spacing:.2em;color:var(--c);border-left:1px solid var(--gold-2)}
+.coll-tabs a:first-child{border-left:0}
+.coll-tabs a:hover{text-decoration:underline;text-underline-offset:6px}
+.coll-grid{grid-template-columns:repeat(2,1fr);gap:28px}
+.card{padding:42px clamp(22px,4vw,56px) 32px;border-radius:6px;background:var(--c-soft);border:1px solid color-mix(in srgb,var(--c) 55%,transparent);overflow:visible;scroll-margin-top:100px}
+.card:hover{transform:none;box-shadow:var(--shadow)}
+.card .gua{margin:0 auto 22px;display:block}
+.card h3{font-size:clamp(28px,2.8vw,36px);color:var(--ink);letter-spacing:.18em;font-weight:500}
+.card h3 em{font-family:var(--en-serif);font-weight:600;font-size:.82em;letter-spacing:.02em;margin-left:6px}
+.gua-line{margin-top:14px;font-family:var(--zh-serif);color:var(--ink);letter-spacing:.1em}
+.gua-line span{margin-left:18px}
+.c-lines{margin-top:12px;font-family:var(--zh-serif);color:var(--ink);line-height:2.3;letter-spacing:.08em}
+.card hr{border:0;border-top:1px solid color-mix(in srgb,var(--c) 60%,transparent);margin:24px 0}
+.c-intents{font-family:var(--zh-serif);line-height:2.3;letter-spacing:.22em;color:var(--ink)}
+.c-wish{font-family:var(--zh-serif);line-height:2.1;color:var(--ink);letter-spacing:.04em}
+.c-facts{text-align:left;margin:0;font-family:var(--zh-serif)}
+.c-facts dt{font-weight:600;letter-spacing:.12em;margin-top:14px;color:var(--ink)}
+.c-facts dt::before{content:"— ";color:var(--ink-3);font-weight:400}
+.c-facts dd{margin:6px 0 0;color:var(--ink-2);line-height:1.9}
+.c-note{margin-top:18px;font-family:var(--zh-serif);color:var(--c);font-size:14px}
+.card .pick{margin-top:26px;align-self:center;padding:0 28px;background:#fff}
+.card .badge{top:16px;right:16px}
+.coll-note{text-align:center;color:var(--ink-2);font-size:13.5px;margin-top:28px;letter-spacing:.04em}
+
+.code-line{font-family:var(--zh-serif);letter-spacing:.1em;color:var(--ink-2);gap:10px}
+.code-line .gua{width:22px;flex:none}
+.gua-tab{display:flex;gap:18px;align-items:flex-start}
+.gua-tab .gua{flex:none;margin-top:6px}
+.who{line-height:2}
+.who b{font-family:var(--zh-serif);margin-right:6px}
+.hexa small{color:var(--pc,var(--rose));font-family:var(--zh-serif);font-size:13px;margin-top:8px}
+
+.gift{position:relative;overflow:hidden;color:#FFF5F0;text-align:center;padding:96px 0 90px;background:
+  radial-gradient(60% 80% at 50% 0%,rgba(247,214,220,.28),transparent 60%),linear-gradient(160deg,#7A4357,#985C70 60%,#A86A7D)}
+.gift-inner{position:relative;max-width:720px}
+.gift h2{font-size:clamp(30px,4vw,48px);font-weight:500;letter-spacing:.14em;margin:6px 0 30px}
+.gift p:not(.kicker){font-family:var(--zh-serif);line-height:2.2;letter-spacing:.08em;color:#FCE9E6}
+.gift p+p{margin-top:22px}
+.gift .kicker{letter-spacing:.3em;font-style:normal;font-family:var(--zh-serif);font-size:15px}
+.gift-top{display:inline-block;margin-top:34px;padding-bottom:4px;border-bottom:1px solid var(--gold-3);letter-spacing:.14em;font-family:var(--zh-serif)}
+.gift-stars{opacity:.7}
+.sig{font-family:var(--en-serif);letter-spacing:.18em;color:var(--gold);font-size:15px;margin-top:10px}
+
+@media (max-width:880px){
+  .coll-grid{grid-template-columns:1fr}
+  .coll-tabs a{padding:6px 18px}
+  .c-intents{letter-spacing:.12em}
+}
+#pCode{display:inline-flex;align-items:center;gap:10px}

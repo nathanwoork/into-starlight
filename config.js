@@ -23,5 +23,5 @@ window.SHOP_CONFIG = {
   email: "",
   instagram: "",   // handle without @, e.g. "intostarlight"
 
-  announcement: "手工小批量制作 · Handcrafted in small batches"
+  announcement: "一烛一卦，一念一境"
 };
