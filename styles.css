@@ -598,3 +598,13 @@ html.lang-en .qz-name h2 em{font-family:var(--zh-serif);font-weight:500;font-siz
   .qz-photo{aspect-ratio:4/3}
   .quiz-card{padding:32px 20px}
 }
+
+/* ===== Shipping ===== */
+.ship-bar{margin:-2px 0 14px;font-size:13.5px;color:var(--ink-2)}
+.ship-bar p{margin-bottom:6px}
+.ship-bar b{color:var(--rose-deep)}
+.ship-track{display:block;height:6px;border-radius:3px;background:var(--blush-2);overflow:hidden}
+.ship-track span{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--gold-2),var(--rose));transition:width .4s}
+.ship-bar.done p{color:var(--teal);font-weight:500}
+.ship-bar.done .ship-track span{background:var(--teal)}
+.field-hint{display:block;font-size:12.5px;color:var(--ink-3);margin-top:2px}

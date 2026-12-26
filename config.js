@@ -14,12 +14,15 @@ window.SHOP_CONFIG = {
   // Discovery set: one small cup of each of the four series.
   // Leave as null to charge the full price of four small cups (4 × small);
   // set a number (e.g. 499) to offer the set at a lower price.
-  setPrice: null,
+  setPrice: 499,
 
   // Orders are sent to this WhatsApp number when the shopper taps "Send".
   // Use country code + number, digits only, e.g. "60123456789".
   // Leave empty and the shopper gets a "copy order" button instead.
   whatsapp: "60133941033",
+
+  // Shipping (RM): flat rate per region; free once candles reach freeFrom.
+  shipping: { west: 8, east: 18, freeFrom: 250 },
 
   // Tracking. Paste your IDs here; leave empty to switch a tracker off.
   // Meta Pixel ID: Meta Events Manager > Data sources > your pixel (a 15–16 digit number).
@@ -43,14 +46,14 @@ window.SHOP_CONFIG = {
     notes: "entry.2125842075"
   },
 
-  // Gift wrap: set a price (e.g. 10) to add it to the order total.
-  // Leave as null and shoppers see "price confirmed on WhatsApp".
-  giftWrapPrice: null,
+  // Gift wrap: 0 = free. A number (e.g. 10) is added to the total;
+  // null shows "price confirmed on WhatsApp".
+  giftWrapPrice: 0,
 
   // Optional contact links shown in the footer (leave empty to hide)
   email: "",
   instagram: "",   // handle without @, e.g. "intostarlight"
 
-  announcement: "一烛一卦，一念一境",
-  announcementEn: "One candle, one hexagram. One thought, one world."
+  announcement: "一烛一卦，一念一境 · 满 RM 250 全马免运费",
+  announcementEn: "One candle, one hexagram · Free shipping in Malaysia from RM 250"
 };

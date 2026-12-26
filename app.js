@@ -56,6 +56,7 @@
       }
     } catch (e) { /* never let tracking break the shop */ }
   }
+  const SHIP = Object.assign({ west: 0, east: 0, freeFrom: 0 }, CFG.shipping || {});
   const money = (n) => `${CUR} ${Number(n).toFixed(Number.isInteger(n) ? 0 : 2)}`;
 
   /* ---------------- Product data (from the candle sheet) ---------------- */
@@ -414,8 +415,10 @@
       "What’s the difference between small and large?", "The small cup holds 55 g and the large cup 140 g. Focus is a small-cup trial for now."],
     ["点燃时要注意什么？", "第一次点燃时，请让表面的蜡完全融化至杯缘再熄灭。每次点燃前把烛芯修剪至约 5 mm。蜡面的草本或水晶若靠近火焰，请先用镊子轻轻移开。请勿让蜡烛在无人看管时燃烧，并远离儿童、宠物及易燃物。晚安系列请在睡前熄灭蜡烛。",
       "What should I know when lighting it?", "On the first burn, let the top layer of wax melt all the way to the edge before putting it out. Trim the wick to about 5 mm before each lighting. If herbs or crystals on the wax drift close to the flame, move them away gently with tweezers first. Never leave a burning candle unattended, and keep it away from children, pets and anything flammable. Please put the Rest candle out before you sleep."],
-    ["如何下单与付款？", "选好系列和尺寸后加入购物车，填写联系方式与地址并提交。我们会通过 WhatsApp 与你确认订单、运费与付款方式。",
-      "How do I order and pay?", "Choose a series and size, add it to your cart, then fill in your contact details and address and submit. We’ll confirm your order, shipping and payment with you on WhatsApp."],
+    ["如何下单与付款？", "选好系列和尺寸后加入购物车，填写联系方式与地址并提交。我们会通过 WhatsApp 与你确认订单与付款方式。",
+      "How do I order and pay?", "Choose a series and size, add it to your cart, then fill in your contact details and address and submit. We’ll confirm your order and payment with you on WhatsApp."],
+    ["运费怎么算？", `寄往西马（半岛）运费 ${money(SHIP.west)}，寄往东马（沙巴、砂拉越、纳闽）${money(SHIP.east)}。蜡烛金额满 ${money(SHIP.freeFrom)} 即享全马免运费。也可选择约定面交。礼品包装免费。`,
+      "How much is shipping?", `${money(SHIP.west)} to Peninsular Malaysia and ${money(SHIP.east)} to East Malaysia (Sabah, Sarawak, Labuan). Orders of ${money(SHIP.freeFrom)} or more in candles ship free anywhere in Malaysia. You can also choose a meet-up. Gift wrap is free.`],
     ["可以作为礼物吗？", "一盏烛光，一份祝愿。送给自己，也送给心中惦念的人。下单时可在备注中写下送礼需求，我们会在确认订单时与你沟通。",
       "Can I send one as a gift?", "One candle, one wish. For yourself, and for the people you hold dear. Add your gift request in the order notes and we’ll talk it through when we confirm your order."],
     ["香气与卦象寓意", "香气描述为主观印象。草本与卦象承载传统寓意与美好祝愿，个人感受因人而异。",
@@ -477,11 +480,11 @@
         <span class="mini-qty"><button aria-label="${T("减少", "Decrease")}" data-dec="${i}">−</button><span>${it.qty}</span><button aria-label="${T("增加", "Increase")}" data-inc="${i}">+</button></span></div>
         <div class="lp">${money(itemPrice(it) * it.qty)}<button class="rm" data-rm="${i}">${T("移除", "Remove")}</button></div></div>`;
     }).join("");
-    foot.innerHTML = `${giftPanelHTML()}
+    foot.innerHTML = `${freeShipBarHTML()}${giftPanelHTML()}
       <div class="sum-row"><span>${T("小计", "Subtotal")}</span><span>${money(subtotal())}</span></div>
-      ${gift.on && gift.wrap ? `<div class="sum-row"><span>${T("礼品包装", "Gift wrap")}</span><span>${typeof CFG.giftWrapPrice === "number" ? money(CFG.giftWrapPrice) : T("确认订单时告知", "Confirmed with your order")}</span></div>` : ""}
-      <div class="sum-row"><span>${T("运费", "Shipping")}</span><span>${T("确认订单时告知", "Confirmed with your order")}</span></div>
-      <div class="sum-row total"><span>${T("合计（未含运费）", "Total (excl. shipping)")}</span><span>${money(orderTotal())}</span></div>
+      ${gift.on && gift.wrap ? `<div class="sum-row"><span>${T("礼品包装", "Gift wrap")}</span><span>${wrapText()}</span></div>` : ""}
+      <div class="sum-row"><span>${T("运费", "Shipping")}</span><span>${freeShip() ? T("免运费", "Free") : T(`西马 ${money(SHIP.west)} · 东马 ${money(SHIP.east)}`, `${money(SHIP.west)} Peninsular · ${money(SHIP.east)} East`)}</span></div>
+      <div class="sum-row total"><span>${freeShip() ? T("合计", "Total") : T("合计（未含运费）", "Total (excl. shipping)")}</span><span>${money(orderTotal())}</span></div>
       <button class="btn btn-dark wide" id="toCheckout">${T("去结账", "Checkout")}</button>`;
     bindGiftPanel(foot);
     $$("[data-dec]", body).forEach((b) => b.addEventListener("click", () => { const it = cart[b.dataset.dec]; it.qty--; if (it.qty < 1) cart.splice(b.dataset.dec, 1); saveCart(); }));
@@ -495,6 +498,20 @@
   const GIFT_MSG_MAX = 200;
   const wrapFee = () => (gift.on && gift.wrap && typeof CFG.giftWrapPrice === "number" ? CFG.giftWrapPrice : 0);
   const orderTotal = () => subtotal() + wrapFee();
+  // Shipping: flat rate per region, free once the candles reach the threshold
+  let region = store.get("is_region", "west");
+  const freeShip = () => SHIP.freeFrom > 0 && subtotal() >= SHIP.freeFrom;
+  const shipFee = (del = delivery) => (del !== "ship" || freeShip() ? 0 : (region === "east" ? SHIP.east : SHIP.west));
+  const grandTotal = () => orderTotal() + shipFee();
+  const wrapText = () => (CFG.giftWrapPrice === 0 ? T("免费", "Free") : typeof CFG.giftWrapPrice === "number" ? money(CFG.giftWrapPrice) : T("确认订单时告知", "Confirmed with your order"));
+  const regionName = (r) => (r === "east" ? T("东马（沙巴、砂拉越、纳闽）", "East Malaysia (Sabah, Sarawak, Labuan)") : T("西马（半岛）", "Peninsular Malaysia"));
+  function freeShipBarHTML() {
+    if (!SHIP.freeFrom) return "";
+    const sub = subtotal(), left = SHIP.freeFrom - sub, pct = Math.min(100, Math.round((sub / SHIP.freeFrom) * 100));
+    return `<div class="ship-bar${left <= 0 ? " done" : ""}"><p>${left > 0
+      ? T(`再买 <b>${money(left)}</b> 即享全马免运费`, `Add <b>${money(left)}</b> more for free shipping in Malaysia`)
+      : T("✓ 已享全马免运费", "✓ You get free shipping in Malaysia")}</p><span class="ship-track"><span style="width:${pct}%"></span></span></div>`;
+  }
   function setGift(patch, silent) {
     const was = gift.on;
     Object.assign(gift, patch);
@@ -504,7 +521,7 @@
     if (!silent) renderCart();
   }
   function wrapLabel() {
-    return typeof CFG.giftWrapPrice === "number" ? `+ ${money(CFG.giftWrapPrice)}` : T("费用于确认订单时告知", "price confirmed on WhatsApp");
+    return CFG.giftWrapPrice === 0 ? T("免费", "free") : typeof CFG.giftWrapPrice === "number" ? `+ ${money(CFG.giftWrapPrice)}` : T("费用于确认订单时告知", "price confirmed on WhatsApp");
   }
   function giftPanelHTML() {
     return `<div class="gift-panel${gift.on ? " on" : ""}">
@@ -588,7 +605,7 @@
     const saved = store.get("is_customer", {});
     $("#checkoutView").innerHTML = `
       <h3 id="coTitle">${T("填写订单资料", "Your details")}</h3>
-      <p class="lead">${T("提交后，我们会通过 WhatsApp 联系你，确认运费与付款方式。", "After you submit, we’ll contact you on WhatsApp to confirm shipping and payment.")}</p>
+      <p class="lead">${T("提交后，我们会通过 WhatsApp 与你确认订单与付款方式。", "After you submit, we’ll confirm your order and payment with you on WhatsApp.")}</p>
       <div class="co-grid">
         <form id="coForm" novalidate>
           <div class="field"><label for="fName">${T("姓名", "Name")} <i>*</i></label><input id="fName" autocomplete="name" value="${esc(saved.name || "")}" required><span class="err">${T("请填写姓名", "Please enter your name")}</span></div>
@@ -597,21 +614,32 @@
           ${gift.on ? `<div class="co-gift-head">${T("收件人（礼物寄往）", "Recipient (where the gift goes)")}</div>
           <div class="field"><label for="fTo">${T("收件人姓名", "Recipient's name")} <i>*</i></label><input id="fTo" value="${esc(gift.to || "")}"><span class="err">${T("请填写收件人姓名", "Please enter the recipient's name")}</span></div>
           <div class="field"><label for="fToPhone">${T("收件人电话（选填，方便快递联系）", "Recipient's phone (optional, for the courier)")}</label><input id="fToPhone" type="tel" inputmode="tel" value="${esc(gift.toPhone || "")}"></div>` : ""}
+          <div class="field" id="regionField"><label>${T("寄往", "Shipping to")}</label><div class="seg" role="radiogroup"><button type="button" role="radio" data-region="west" aria-checked="${region === "west"}">${T("西马（半岛）", "Peninsular")}</button><button type="button" role="radio" data-region="east" aria-checked="${region === "east"}">${T("东马", "East Malaysia")}</button></div><small class="field-hint">${freeShip() ? T("本单已享全马免运费", "This order ships free anywhere in Malaysia") : T(`运费：西马 ${money(SHIP.west)}，东马 ${money(SHIP.east)}；满 ${money(SHIP.freeFrom)} 免运费`, `Shipping: ${money(SHIP.west)} Peninsular, ${money(SHIP.east)} East Malaysia; free from ${money(SHIP.freeFrom)}`)}</small></div>
           <div class="field" id="addrField"><label for="fAddr">${gift.on ? T("收件人地址", "Recipient's address") : T("收件地址", "Delivery address")} <i>*</i></label><textarea id="fAddr" autocomplete="${gift.on ? "off" : "street-address"}" placeholder="${T("门牌、街道、邮编、城市、州属", "Unit, street, postcode, city, state")}">${gift.on ? "" : esc(saved.addr || "")}</textarea><span class="err">${T("请填写收件地址", "Please enter your address")}</span></div>
           <div class="field"><label for="fNote">${T("备注（选填）", "Notes (optional)")}</label><textarea id="fNote" placeholder="${gift.on ? T("例如：希望在某日前送达", "e.g. please deliver before a certain date") : T("希望收到的日期等", "Preferred delivery date, etc.")}"></textarea></div>
           <button class="btn btn-dark wide" type="submit">${T("提交订单", "Place order")}</button>
         </form>
         <aside class="co-summary"><h4>${T("订单明细", "Order summary")}</h4>
           ${cart.map((it) => { const p = it.pid === "set" ? { soft: "#FAF1E5" } : P[it.pid]; return `<div class="line-item"><div class="thumb${it.pid === "set" ? " grid" : ""}" style="--c-soft:${p.soft}">${itemThumb(it)}</div><div><b>${itemName(it)}</b><small>${itemSub(it)} × ${it.qty}</small></div><div class="lp">${money(itemPrice(it) * it.qty)}</div></div>`; }).join("")}
-          ${gift.on && gift.wrap ? `<div class="sum-row" style="margin-top:12px"><span>${T("礼品包装", "Gift wrap")}</span><span>${typeof CFG.giftWrapPrice === "number" ? money(CFG.giftWrapPrice) : T("确认时告知", "TBC")}</span></div>` : ""}
-          <div class="sum-row total" style="margin-top:12px"><span>${T("小计", "Subtotal")}</span><span>${money(orderTotal())}</span></div>
+          <div class="sum-row" style="margin-top:12px"><span>${T("小计", "Subtotal")}</span><span>${money(subtotal())}</span></div>
+          ${gift.on && gift.wrap ? `<div class="sum-row"><span>${T("礼品包装", "Gift wrap")}</span><span>${wrapText()}</span></div>` : ""}
+          <div class="sum-row"><span>${T("运费", "Shipping")}</span><span id="coShip"></span></div>
+          <div class="sum-row total"><span>${T("合计", "Total")}</span><span id="coTotal"></span></div>
           ${giftSummaryHTML()}
-          <p class="fine">${T("运费将依地址在确认订单时告知。确认订单后安排出货。", "Shipping depends on your address and is confirmed with your order. We arrange delivery once your order is confirmed.")}</p>
+          <p class="fine">${T(`西马运费 ${money(SHIP.west)}，东马 ${money(SHIP.east)}，满 ${money(SHIP.freeFrom)} 全马免运费。确认订单与付款后安排出货。`, `Shipping is ${money(SHIP.west)} in Peninsular Malaysia and ${money(SHIP.east)} to East Malaysia, free from ${money(SHIP.freeFrom)}. We ship once your order and payment are confirmed.`)}</p>
         </aside>
       </div>`;
-    const syncAddr = () => { $("#addrField").style.display = delivery === "ship" ? "" : "none"; };
+    const syncAddr = () => {
+      const ship = delivery === "ship";
+      $("#addrField").style.display = ship ? "" : "none";
+      $("#regionField").style.display = ship ? "" : "none";
+      const fee = shipFee();
+      $("#coShip").textContent = !ship ? T("面交，无运费", "Meet-up, no shipping") : fee === 0 ? T("免运费", "Free") : `${money(fee)} · ${region === "east" ? T("东马", "East") : T("西马", "Peninsular")}`;
+      $("#coTotal").textContent = money(grandTotal());
+    };
     syncAddr();
     $$("[data-del]").forEach((b) => b.addEventListener("click", () => { delivery = b.dataset.del; $$("[data-del]").forEach((x) => x.setAttribute("aria-checked", x === b)); syncAddr(); }));
+    $$("[data-region]").forEach((b) => b.addEventListener("click", () => { region = b.dataset.region; store.set("is_region", region); $$("[data-region]").forEach((x) => x.setAttribute("aria-checked", x === b)); syncAddr(); }));
     $("#coForm").addEventListener("submit", submitOrder);
     openLayer($("#checkoutModal"));
   }
@@ -632,7 +660,8 @@
     const order = {
       id, at: d.toISOString(), name, phone, delivery, addr: delivery === "ship" ? addr : "", note,
       items: cart.map((it) => ({ name: itemName(it), sub: itemSub(it), qty: it.qty, price: itemPrice(it) })),
-      subtotal: orderTotal(), status: "submitted",
+      goods: subtotal(), wrapFee: wrapFee(), shipping: shipFee(), region: delivery === "ship" ? region : "",
+      subtotal: grandTotal(), status: "submitted",
       gift: gift.on ? { to, toPhone, msg: gift.msg, wrap: gift.wrap, hidePrice: gift.hidePrice, wrapPriceTbc: gift.wrap && typeof CFG.giftWrapPrice !== "number" } : null
     };
     if (gift.on) track(null, "gift_order", { value: order.subtotal });
@@ -669,7 +698,7 @@
     put("lang", LANG === "en" ? "English" : "中文");
     put("name", o.name);
     put("phone", o.phone);
-    put("delivery", o.delivery === "ship" ? "邮寄 Ship" : "面交 Meet-up");
+    put("delivery", o.delivery === "ship" ? `邮寄 Ship · ${o.region === "east" ? "东马 East" : "西马 West"} · ${o.shipping ? "运费 RM " + o.shipping : "免运费 Free"}` : "面交 Meet-up");
     put("address", o.addr);
     put("items", o.items.map((i) => `${i.name} (${i.sub}) × ${i.qty} = ${money(i.price * i.qty)}`).join("\n"));
     put("count", o.items.reduce((n, i) => n + i.qty, 0));
@@ -681,11 +710,19 @@
     } catch (e) { /* never block the order on logging */ }
   }
 
+  function orderTotals(o) {
+    if (o.goods == null) return [T(`合计：${money(o.subtotal)}`, `Total: ${money(o.subtotal)}`)];
+    const ship = o.delivery !== "ship" ? T("面交", "meet-up") : o.shipping ? money(o.shipping) : T("免运费", "free");
+    return [T(`小计：${money(o.goods)}`, `Subtotal: ${money(o.goods)}`),
+      o.gift && o.gift.wrap ? T(`礼品包装：${o.wrapFee ? money(o.wrapFee) : "免费"}`, `Gift wrap: ${o.wrapFee ? money(o.wrapFee) : "free"}`) : "",
+      T(`运费：${ship}`, `Shipping: ${ship}`),
+      T(`合计：${money(o.subtotal)}`, `Total: ${money(o.subtotal)}`)].filter(Boolean);
+  }
   function orderText(o) {
     const lines = o.items.map((i) => `• ${i.name}${T(`（${i.sub}）`, ` (${i.sub})`)} × ${i.qty} = ${money(i.price * i.qty)}`);
     const ship = o.delivery === "ship" ? T("邮寄配送", "Ship to me") : T("约定面交", "Meet-up");
-    return [T(`Into Starlight 订单 ${o.id}`, `Into Starlight order ${o.id}`), "", ...lines, "", T(`小计：${money(o.subtotal)}（运费${o.gift && o.gift.wrapPriceTbc ? "与礼品包装费" : ""}待确认）`, `Subtotal: ${money(o.subtotal)} (shipping${o.gift && o.gift.wrapPriceTbc ? " and gift wrap" : ""} to be confirmed)`), "",
-      T(`姓名：${o.name}`, `Name: ${o.name}`), T(`电话：${o.phone}`, `Phone: ${o.phone}`), T(`取货：${ship}`, `Delivery: ${ship}`),
+    return [T(`Into Starlight 订单 ${o.id}`, `Into Starlight order ${o.id}`), "", ...lines, "", ...orderTotals(o), "",
+      T(`姓名：${o.name}`, `Name: ${o.name}`), T(`电话：${o.phone}`, `Phone: ${o.phone}`), T(`取货：${ship}${o.region ? "（" + (o.region === "east" ? "东马" : "西马") + "）" : ""}`, `Delivery: ${ship}${o.region ? " (" + (o.region === "east" ? "East Malaysia" : "Peninsular") + ")" : ""}`),
       o.addr ? T(`地址：${o.addr}`, `Address: ${o.addr}`) : "", o.note ? T(`备注：${o.note}`, `Notes: ${o.note}`) : "", ...(o.gift ? ["", ...giftOrderLines(o.gift)] : [])].filter((l, i, a) => l !== "" || (a[i - 1] !== "")).join("\n").trim();
   }
   function copy(t) {

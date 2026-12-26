@@ -13,7 +13,7 @@ It's a static site with no build step: plain HTML, CSS and JavaScript, served by
 
 ## Scent quiz and gifting
 - **心境测试 / Find your candle:** four questions that recommend one of the four series, with add-to-cart on the result. Change the questions or answer weights in the `QUIZ` list in `app.js`.
-- **Gift option:** "This is a gift" on the product, and "Make it a gift" in the cart. It adds a card message, gift wrap and a no-prices option, and checkout then asks for the recipient. Gift details appear in the WhatsApp message and in the Notes column of the Orders sheet. Set `giftWrapPrice` in `config.js` to charge for wrapping.
+- **Gift option:** "This is a gift" on the product, and "Make it a gift" in the cart. It adds a card message, gift wrap and a no-prices option, and checkout then asks for the recipient. Gift details appear in the WhatsApp message and in the Notes column of the Orders sheet. `giftWrapPrice` in `config.js` is 0 (free). Set a number to charge for wrapping.
 
 ## Languages
 The 中 / EN switch in the header changes the whole page, including cart, checkout and order messages. Shoppers can tap it or swipe it left or right, and the site remembers their choice. A link can also open straight in English with `?lang=en`.
@@ -24,7 +24,8 @@ Change the settings in **`config.js`**:
 | Setting | What it does |
 |---|---|
 | `prices.small` / `prices.large` | Price per candle (currently RM 139 small, RM 189 large) |
-| `setPrice` | Price of the four-cup Discovery Set. `null` charges 4 × the small price |
+| `shipping` | Flat shipping per region (currently RM 8 Peninsular, RM 18 East Malaysia), free once candles reach `freeFrom` (currently RM 250). Meet-up has no fee |
+| `setPrice` | Price of the four-cup Discovery Set (currently RM 499). `null` charges 4 × the small price |
 | `whatsapp` | The number orders are sent to (country code + number, digits only, e.g. `60123456789`). If it's left empty, shoppers get a "copy order" button instead |
 | `metaPixelId` | Meta Pixel ID. When set, the site tracks PageView, ViewContent, AddToCart, InitiateCheckout, Lead (order submitted) and Contact (WhatsApp tapped) |
 | `ga4Id` | Google Analytics 4 Measurement ID (`G-…`). The matching GA4 events are sent too |
