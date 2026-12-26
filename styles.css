@@ -509,9 +509,92 @@ html.lang-en .swatch{width:auto;height:44px;border-radius:999px}
 html.lang-en .swatch span{padding:0 16px;border-radius:999px;font-size:14px;font-weight:600}
 @media (max-width:1100px){.main-nav{gap:0}.main-nav a{padding:6px 10px}}
 html,body{overflow-x:clip}
-.consent{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:85;width:min(640px,calc(100% - 24px));display:flex;align-items:center;gap:16px;padding:14px 16px 14px 22px;background:var(--paper);border:1px solid var(--blush-2);border-radius:18px;box-shadow:0 20px 40px -20px rgba(62,44,40,.45);font-size:13.5px;color:var(--ink-2)}
+.consent{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;width:min(640px,calc(100% - 24px));display:flex;align-items:center;gap:16px;padding:14px 16px 14px 22px;background:var(--paper);border:1px solid var(--blush-2);border-radius:18px;box-shadow:0 20px 40px -20px rgba(62,44,40,.45);font-size:13.5px;color:var(--ink-2)}
 .consent[hidden]{display:none}
 .consent p{flex:1}
 .consent-btns{display:flex;gap:8px;flex:none}
 .consent .btn{height:38px;padding:0 18px;font-size:13px}
 @media (max-width:560px){.consent{flex-direction:column;align-items:stretch;text-align:center}.consent-btns .btn{flex:1}}
+
+/* ===== 心境测试 · Scent quiz ===== */
+.quiz{padding:72px 0 64px;background:linear-gradient(180deg,var(--cream),var(--blush) 140%)}
+.quiz-card{--c:var(--rose);--c-soft:var(--blush);max-width:980px;margin:0 auto;background:var(--paper);border:1px solid var(--blush-2);border-radius:28px;padding:48px clamp(22px,5vw,64px);box-shadow:var(--shadow);scroll-margin-top:100px}
+.quiz-card.is-intro{text-align:center}
+.qz-glyphs{display:flex;justify-content:center;gap:18px;margin-bottom:18px}
+.qz-glyphs .gua{opacity:.9}
+.quiz-card h2{font-size:clamp(24px,2.8vw,34px);letter-spacing:.08em;font-weight:500}
+.qz-lead{color:var(--ink-2);max-width:520px;margin:14px auto 26px;line-height:1.9}
+.qz-top{display:flex;align-items:center;gap:16px;margin-bottom:26px}
+.qz-progress{flex:1;display:flex;gap:6px}
+.qz-progress span{flex:1;height:4px;border-radius:2px;background:var(--blush-2)}
+.qz-progress span.done{background:var(--blush-3)}
+.qz-progress span.now{background:var(--rose)}
+.qz-count{font-family:var(--en-serif);font-size:15px;color:var(--ink-3);min-width:36px;text-align:right}
+.link-btn{color:var(--rose);font-size:14px;text-decoration:underline;text-underline-offset:4px;padding:2px 0}
+.link-btn:hover{color:var(--rose-deep)}
+.qz-options{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.qz-opt{display:flex;align-items:center;gap:14px;text-align:left;padding:20px 22px;border-radius:16px;border:1.5px solid var(--blush-2);background:#fff;font-family:var(--zh-serif);font-size:17px;line-height:1.5;transition:border-color .2s,background .2s,transform .2s}
+.qz-opt:hover{border-color:var(--rose);background:var(--blush);transform:translateY(-2px)}
+.qz-opt.picked{border-color:var(--rose);background:var(--blush)}
+.qz-mark{color:var(--gold-2);font-size:13px;flex:none}
+.quiz-card.is-result{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(24px,4vw,48px);align-items:start;padding:28px;background:linear-gradient(160deg,var(--c-soft),#fff 55%);border-color:color-mix(in srgb,var(--c) 30%,transparent)}
+.qz-photo{border-radius:20px;overflow:hidden;aspect-ratio:3/4;background:var(--sand)}
+.qz-photo img{width:100%;height:100%;object-fit:cover}
+.qz-res{padding:14px 8px 6px}
+.qz-name{display:flex;align-items:center;gap:14px;margin:2px 0 8px}
+.qz-name h2{color:var(--ink)}
+.qz-name h2 em{font-family:var(--en-serif);font-weight:600;color:var(--c);margin-left:6px}
+.qz-res .gua-line{margin-top:0;color:var(--ink-2)}
+.qz-lines{font-family:var(--zh-serif);line-height:2.1;margin-top:10px;color:var(--ink)}
+.qz-intents{list-style:none;padding:0;margin:14px 0;display:grid;gap:6px}
+.qz-intents li{display:flex;gap:10px;align-items:center;font-family:var(--zh-serif)}
+.qz-intents li::before{content:"✦";color:var(--c);font-size:11px}
+.qz-scent{font-size:14px;color:var(--ink-2);line-height:1.8}
+.qz-scent b{display:block;font-family:var(--zh-serif);color:var(--ink);margin-bottom:2px}
+.qz-sizes{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 12px}
+.qz-sizes button{padding:9px 16px;border-radius:999px;border:1.5px solid var(--blush-2);background:#fff;font-size:14px}
+.qz-sizes button[aria-checked="true"]{border-color:var(--c);background:var(--c-soft);color:var(--c);font-weight:500}
+.qz-actions{display:flex;flex-wrap:wrap;gap:10px}
+.qz-actions .btn{flex:1;min-width:150px}
+.qz-actions .btn-outline{border-color:var(--c);color:var(--c);background:#fff}
+.qz-gift{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--c-soft);font-size:14px;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.qz-more{margin-top:16px;font-size:14px;color:var(--ink-3)}
+.qz-more .sep{margin:0 10px}
+
+/* ===== Gift option ===== */
+.gift-check{display:flex;align-items:flex-start;gap:12px;cursor:pointer;user-select:none}
+.gift-check input{position:absolute;opacity:0;pointer-events:none}
+.gc-box{flex:none;width:20px;height:20px;margin-top:2px;border-radius:6px;border:1.5px solid var(--blush-3);background:#fff;display:grid;place-items:center;transition:background .2s,border-color .2s}
+.gift-check input:checked+.gc-box{background:var(--rose);border-color:var(--rose)}
+.gift-check input:checked+.gc-box::after{content:"";width:6px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.gift-check input:focus-visible+.gc-box{outline:2px solid var(--rose);outline-offset:2px}
+.gc-text b{display:block;font-family:var(--zh-serif);font-weight:600;font-size:15px}
+.gc-text small{display:block;color:var(--ink-3);font-size:12.5px}
+.gc-text small.inline{display:inline}
+.buybox .gift-check{margin-top:14px;font-size:14px;color:var(--ink-2);padding:12px 14px;border:1px dashed var(--blush-3);border-radius:12px}
+.gift-panel{margin:-4px 0 14px;padding:14px;border-radius:14px;background:#fff;border:1px solid var(--blush-2)}
+.gift-panel.on{border-color:var(--rose);background:var(--blush)}
+.gift-fields{margin-top:12px;display:grid;gap:10px}
+.gift-fields[hidden]{display:none}
+.gift-fields .field{margin:0}
+.gift-fields textarea{min-height:72px}
+.gift-check.small{font-size:13.5px;color:var(--ink-2)}
+.gift-count{float:right;color:var(--ink-3);font-size:12px}
+.gift-hint{font-size:12px;color:var(--ink-3)}
+.drawer-foot{max-height:70vh;overflow:auto}
+.co-gift-head{font-family:var(--zh-serif);font-weight:600;margin:6px 0 10px;padding-top:12px;border-top:1px dashed var(--blush-3);color:var(--rose-deep)}
+.gift-summary{margin-top:14px;padding:12px 14px;border-radius:12px;background:#fff;border:1px solid var(--blush-2)}
+.gift-card-preview{font-family:var(--zh-serif);font-style:italic;margin:6px 0;color:var(--ink);line-height:1.7}
+.gift-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:30px}
+
+html.lang-en .quiz-card h2,html.lang-en .qz-opt,html.lang-en .qz-lines,html.lang-en .qz-intents li{font-family:var(--en-serif)}
+html.lang-en .quiz-card h2{letter-spacing:.01em;font-weight:600}
+html.lang-en .qz-opt{font-size:18px}
+html.lang-en .qz-name h2 em{font-family:var(--zh-serif);font-weight:500;font-size:.7em;letter-spacing:.14em}
+
+@media (max-width:760px){
+  .qz-options{grid-template-columns:1fr}
+  .quiz-card.is-result{grid-template-columns:1fr;padding:18px}
+  .qz-photo{aspect-ratio:4/3}
+  .quiz-card{padding:32px 20px}
+}

@@ -42,14 +42,17 @@
     if (!TRACK.on) return;
     const items = data.items || [];
     try {
-      if (TRACK.meta && window.fbq) {
+      if (TRACK.meta && window.fbq && name) {
         const p = { currency: "MYR", content_type: "product" };
         if (data.value != null) p.value = data.value;
         if (items.length) { p.content_ids = items.map((i) => i.id); p.contents = items.map((i) => ({ id: i.id, quantity: i.qty || 1 })); p.num_items = items.reduce((n, i) => n + (i.qty || 1), 0); }
         window.fbq("track", name, p);
       }
       if (TRACK.ga && window.gtag && ga) {
-        window.gtag("event", ga, { currency: "MYR", value: data.value, items: items.map((i) => ({ item_id: i.id, item_name: i.name, price: i.price, quantity: i.qty || 1 })) });
+        const params = Object.assign({}, data.extra || {});
+        if (data.value != null) { params.currency = "MYR"; params.value = data.value; }
+        if (items.length) params.items = items.map((i) => ({ item_id: i.id, item_name: i.name, price: i.price, quantity: i.qty || 1 }));
+        window.gtag("event", ga, params);
       }
     } catch (e) { /* never let tracking break the shop */ }
   }
@@ -474,15 +477,81 @@
         <span class="mini-qty"><button aria-label="${T("减少", "Decrease")}" data-dec="${i}">−</button><span>${it.qty}</span><button aria-label="${T("增加", "Increase")}" data-inc="${i}">+</button></span></div>
         <div class="lp">${money(itemPrice(it) * it.qty)}<button class="rm" data-rm="${i}">${T("移除", "Remove")}</button></div></div>`;
     }).join("");
-    foot.innerHTML = `<div class="sum-row"><span>${T("小计", "Subtotal")}</span><span>${money(subtotal())}</span></div>
+    foot.innerHTML = `${giftPanelHTML()}
+      <div class="sum-row"><span>${T("小计", "Subtotal")}</span><span>${money(subtotal())}</span></div>
+      ${gift.on && gift.wrap ? `<div class="sum-row"><span>${T("礼品包装", "Gift wrap")}</span><span>${typeof CFG.giftWrapPrice === "number" ? money(CFG.giftWrapPrice) : T("确认订单时告知", "Confirmed with your order")}</span></div>` : ""}
       <div class="sum-row"><span>${T("运费", "Shipping")}</span><span>${T("确认订单时告知", "Confirmed with your order")}</span></div>
-      <div class="sum-row total"><span>${T("合计（未含运费）", "Total (excl. shipping)")}</span><span>${money(subtotal())}</span></div>
+      <div class="sum-row total"><span>${T("合计（未含运费）", "Total (excl. shipping)")}</span><span>${money(orderTotal())}</span></div>
       <button class="btn btn-dark wide" id="toCheckout">${T("去结账", "Checkout")}</button>`;
+    bindGiftPanel(foot);
     $$("[data-dec]", body).forEach((b) => b.addEventListener("click", () => { const it = cart[b.dataset.dec]; it.qty--; if (it.qty < 1) cart.splice(b.dataset.dec, 1); saveCart(); }));
     $$("[data-inc]", body).forEach((b) => b.addEventListener("click", () => { const it = cart[b.dataset.inc]; it.qty = Math.min(20, it.qty + 1); saveCart(); }));
     $$("[data-rm]", body).forEach((b) => b.addEventListener("click", () => { cart.splice(b.dataset.rm, 1); saveCart(); }));
     $("#toCheckout").addEventListener("click", openCheckout);
   }
+
+  /* ---------------- Gift option ---------------- */
+  let gift = Object.assign({ on: false, to: "", toPhone: "", msg: "", wrap: false, hidePrice: true }, store.get("is_gift", {}));
+  const GIFT_MSG_MAX = 200;
+  const wrapFee = () => (gift.on && gift.wrap && typeof CFG.giftWrapPrice === "number" ? CFG.giftWrapPrice : 0);
+  const orderTotal = () => subtotal() + wrapFee();
+  function setGift(patch, silent) {
+    const was = gift.on;
+    Object.assign(gift, patch);
+    store.set("is_gift", gift);
+    if (!was && gift.on) track(null, "gift_option_on", {});
+    const pdp = $("#giftPdp"); if (pdp) pdp.checked = gift.on;
+    if (!silent) renderCart();
+  }
+  function wrapLabel() {
+    return typeof CFG.giftWrapPrice === "number" ? `+ ${money(CFG.giftWrapPrice)}` : T("费用于确认订单时告知", "price confirmed on WhatsApp");
+  }
+  function giftPanelHTML() {
+    return `<div class="gift-panel${gift.on ? " on" : ""}">
+      <label class="gift-check"><input type="checkbox" id="giftOn" ${gift.on ? "checked" : ""}><span class="gc-box" aria-hidden="true"></span>
+        <span class="gc-text"><b>${T("作为礼物送出", "Make it a gift")}</b><small>${T("附上祝福卡，可选礼品包装", "Add a card message, with optional gift wrap")}</small></span></label>
+      <div class="gift-fields" ${gift.on ? "" : "hidden"}>
+        <div class="field"><label for="giftMsg">${T("祝福卡内容", "Card message")} <span class="gift-count" id="giftCount">${gift.msg.length}/${GIFT_MSG_MAX}</span></label>
+          <textarea id="giftMsg" maxlength="${GIFT_MSG_MAX}" rows="3" placeholder="${T("例如：愿你在烛光中好好休息。生日快乐！", "e.g. Rest well by candlelight. Happy birthday!")}">${esc(gift.msg)}</textarea></div>
+        <label class="gift-check small"><input type="checkbox" id="giftWrap" ${gift.wrap ? "checked" : ""}><span class="gc-box" aria-hidden="true"></span><span class="gc-text">${T("礼品包装", "Gift wrap")} <small class="inline">(${wrapLabel()})</small></span></label>
+        <label class="gift-check small"><input type="checkbox" id="giftHide" ${gift.hidePrice ? "checked" : ""}><span class="gc-box" aria-hidden="true"></span><span class="gc-text">${T("包裹内不附价格", "Leave prices out of the parcel")}</span></label>
+        <p class="gift-hint">${T("收件人姓名与地址在结账时填写。", "You'll add the recipient's name and address at checkout.")}</p>
+      </div>
+    </div>`;
+  }
+  function bindGiftPanel(root) {
+    const on = $("#giftOn", root);
+    if (!on) return;
+    on.addEventListener("change", () => setGift({ on: on.checked }));
+    const msg = $("#giftMsg", root);
+    msg.addEventListener("input", () => { setGift({ msg: msg.value.slice(0, GIFT_MSG_MAX) }, true); $("#giftCount", root).textContent = `${msg.value.length}/${GIFT_MSG_MAX}`; });
+    $("#giftWrap", root).addEventListener("change", (e) => setGift({ wrap: e.target.checked }));
+    $("#giftHide", root).addEventListener("change", (e) => setGift({ hidePrice: e.target.checked }, true));
+  }
+  function giftSummaryHTML() {
+    if (!gift.on) return "";
+    return `<div class="gift-summary"><b>${T("礼物", "Gift")}</b>
+      ${gift.msg ? `<p class="gift-card-preview">“${esc(gift.msg)}”</p>` : `<p class="fine">${T("未填写祝福卡内容", "No card message yet")}</p>`}
+      <p class="fine">${[gift.wrap ? `${T("礼品包装", "Gift wrap")} (${wrapLabel()})` : "", gift.hidePrice ? T("包裹内不附价格", "No prices in the parcel") : ""].filter(Boolean).join(" · ")}</p></div>`;
+  }
+  function giftOrderLines(g) {
+    if (!g) return [];
+    return [T("【礼物 Gift】", "[Gift]"),
+      T(`收件人：${g.to}`, `Recipient: ${g.to}`),
+      g.toPhone ? T(`收件人电话：${g.toPhone}`, `Recipient phone: ${g.toPhone}`) : "",
+      g.msg ? T(`祝福卡：${g.msg}`, `Card message: ${g.msg}`) : "",
+      g.wrap ? T("礼品包装：要", "Gift wrap: yes") : "",
+      g.hidePrice ? T("包裹内不附价格", "Leave prices out of the parcel") : ""].filter(Boolean);
+  }
+  const pdpGift = $("#giftPdp");
+  if (pdpGift) {
+    pdpGift.checked = gift.on;
+    pdpGift.addEventListener("change", () => {
+      setGift({ on: pdpGift.checked });
+      if (pdpGift.checked) toast(T("已开启送礼选项，可在购物车填写祝福卡", "Gift option on. Write your card message in the cart"));
+    });
+  }
+  $$("[data-gift-on]").forEach((a) => a.addEventListener("click", () => setGift({ on: true })));
 
   /* ---------------- Overlays ---------------- */
   const scrim = $("#scrim");
@@ -525,13 +594,18 @@
           <div class="field"><label for="fName">${T("姓名", "Name")} <i>*</i></label><input id="fName" autocomplete="name" value="${esc(saved.name || "")}" required><span class="err">${T("请填写姓名", "Please enter your name")}</span></div>
           <div class="field"><label for="fPhone">${T("手机 / WhatsApp", "Phone / WhatsApp")} <i>*</i></label><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="${T("例如", "e.g.")} 012-345 6789" value="${esc(saved.phone || "")}" required><span class="err">${T("请填写有效的手机号码", "Please enter a valid phone number")}</span></div>
           <div class="field"><label>${T("取货方式", "Delivery")}</label><div class="seg" role="radiogroup"><button type="button" role="radio" data-del="ship" aria-checked="${delivery === "ship"}">${T("邮寄配送", "Ship to me")}</button><button type="button" role="radio" data-del="pickup" aria-checked="${delivery === "pickup"}">${T("约定面交", "Meet-up")}</button></div></div>
-          <div class="field" id="addrField"><label for="fAddr">${T("收件地址", "Delivery address")} <i>*</i></label><textarea id="fAddr" autocomplete="street-address" placeholder="${T("门牌、街道、邮编、城市、州属", "Unit, street, postcode, city, state")}">${esc(saved.addr || "")}</textarea><span class="err">${T("请填写收件地址", "Please enter your address")}</span></div>
-          <div class="field"><label for="fNote">${T("备注（选填）", "Notes (optional)")}</label><textarea id="fNote" placeholder="${T("送礼祝福语、希望收到的日期等", "Gift message, preferred delivery date, etc.")}"></textarea></div>
+          ${gift.on ? `<div class="co-gift-head">${T("收件人（礼物寄往）", "Recipient (where the gift goes)")}</div>
+          <div class="field"><label for="fTo">${T("收件人姓名", "Recipient's name")} <i>*</i></label><input id="fTo" value="${esc(gift.to || "")}"><span class="err">${T("请填写收件人姓名", "Please enter the recipient's name")}</span></div>
+          <div class="field"><label for="fToPhone">${T("收件人电话（选填，方便快递联系）", "Recipient's phone (optional, for the courier)")}</label><input id="fToPhone" type="tel" inputmode="tel" value="${esc(gift.toPhone || "")}"></div>` : ""}
+          <div class="field" id="addrField"><label for="fAddr">${gift.on ? T("收件人地址", "Recipient's address") : T("收件地址", "Delivery address")} <i>*</i></label><textarea id="fAddr" autocomplete="${gift.on ? "off" : "street-address"}" placeholder="${T("门牌、街道、邮编、城市、州属", "Unit, street, postcode, city, state")}">${gift.on ? "" : esc(saved.addr || "")}</textarea><span class="err">${T("请填写收件地址", "Please enter your address")}</span></div>
+          <div class="field"><label for="fNote">${T("备注（选填）", "Notes (optional)")}</label><textarea id="fNote" placeholder="${gift.on ? T("例如：希望在某日前送达", "e.g. please deliver before a certain date") : T("希望收到的日期等", "Preferred delivery date, etc.")}"></textarea></div>
           <button class="btn btn-dark wide" type="submit">${T("提交订单", "Place order")}</button>
         </form>
         <aside class="co-summary"><h4>${T("订单明细", "Order summary")}</h4>
           ${cart.map((it) => { const p = it.pid === "set" ? { soft: "#FAF1E5" } : P[it.pid]; return `<div class="line-item"><div class="thumb${it.pid === "set" ? " grid" : ""}" style="--c-soft:${p.soft}">${itemThumb(it)}</div><div><b>${itemName(it)}</b><small>${itemSub(it)} × ${it.qty}</small></div><div class="lp">${money(itemPrice(it) * it.qty)}</div></div>`; }).join("")}
-          <div class="sum-row total" style="margin-top:12px"><span>${T("小计", "Subtotal")}</span><span>${money(subtotal())}</span></div>
+          ${gift.on && gift.wrap ? `<div class="sum-row" style="margin-top:12px"><span>${T("礼品包装", "Gift wrap")}</span><span>${typeof CFG.giftWrapPrice === "number" ? money(CFG.giftWrapPrice) : T("确认时告知", "TBC")}</span></div>` : ""}
+          <div class="sum-row total" style="margin-top:12px"><span>${T("小计", "Subtotal")}</span><span>${money(orderTotal())}</span></div>
+          ${giftSummaryHTML()}
           <p class="fine">${T("运费将依地址在确认订单时告知。确认订单后安排出货。", "Shipping depends on your address and is confirmed with your order. We arrange delivery once your order is confirmed.")}</p>
         </aside>
       </div>`;
@@ -545,23 +619,27 @@
   function submitOrder(e) {
     e.preventDefault();
     const name = $("#fName").value.trim(), phone = $("#fPhone").value.trim(), addr = $("#fAddr").value.trim(), note = $("#fNote").value.trim();
+    const to = gift.on ? $("#fTo").value.trim() : "", toPhone = gift.on ? $("#fToPhone").value.trim() : "";
     const checks = [["#fName", !!name], ["#fPhone", /^[+\d][\d\s-]{7,}$/.test(phone)], ["#fAddr", delivery !== "ship" || addr.length > 6]];
+    if (gift.on) checks.push(["#fTo", !!to]);
     let ok = true;
     checks.forEach(([s, v]) => { $(s).closest(".field").classList.toggle("invalid", !v); if (!v) ok = false; });
     if (!ok) { const bad = $(".field.invalid input, .field.invalid textarea"); bad && bad.focus(); return; }
-    store.set("is_customer", { name, phone, addr });
+    store.set("is_customer", gift.on ? Object.assign(store.get("is_customer", {}), { name, phone }) : { name, phone, addr });
 
     const d = new Date(), pad = (n) => String(n).padStart(2, "0");
     const id = `IS${String(d.getFullYear()).slice(2)}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
     const order = {
       id, at: d.toISOString(), name, phone, delivery, addr: delivery === "ship" ? addr : "", note,
       items: cart.map((it) => ({ name: itemName(it), sub: itemSub(it), qty: it.qty, price: itemPrice(it) })),
-      subtotal: subtotal(), status: "submitted"
+      subtotal: orderTotal(), status: "submitted",
+      gift: gift.on ? { to, toPhone, msg: gift.msg, wrap: gift.wrap, hidePrice: gift.hidePrice, wrapPriceTbc: gift.wrap && typeof CFG.giftWrapPrice !== "number" } : null
     };
+    if (gift.on) track(null, "gift_order", { value: order.subtotal });
     track("Lead", "generate_lead", { value: order.subtotal, items: cartItems() });
     logOrder(order);
     const orders = store.get("is_orders", []); orders.unshift(order); store.set("is_orders", orders.slice(0, 30));
-    cart = []; saveCart();
+    cart = []; setGift({ on: false, to: "", toPhone: "", msg: "", wrap: false, hidePrice: true }, true); saveCart();
 
     const text = orderText(order);
     const wa = CFG.whatsapp ? `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(text)}` : "";
@@ -596,18 +674,19 @@
     put("items", o.items.map((i) => `${i.name} (${i.sub}) × ${i.qty} = ${money(i.price * i.qty)}`).join("\n"));
     put("count", o.items.reduce((n, i) => n + i.qty, 0));
     put("subtotal", o.subtotal);
-    put("notes", o.note);
+    const giftNote = o.gift ? `【礼物 GIFT】收件人 To: ${o.gift.to}${o.gift.toPhone ? " · " + o.gift.toPhone : ""}${o.gift.wrap ? " · 礼品包装 Wrap" + (o.gift.wrapPriceTbc ? " (价格待定 TBC)" : "") : ""}${o.gift.hidePrice ? " · 不附价格 No prices" : ""}${o.gift.msg ? "\n祝福卡 Card: " + o.gift.msg : ""}` : "";
+    put("notes", [giftNote, o.note].filter(Boolean).join("\n"));
     try {
       fetch(url, { method: "POST", mode: "no-cors", body, keepalive: true }).catch(() => {});
     } catch (e) { /* never block the order on logging */ }
   }
 
   function orderText(o) {
-    const lines = o.items.map((i) => `• ${i.name}（${i.sub}）× ${i.qty} = ${money(i.price * i.qty)}`);
+    const lines = o.items.map((i) => `• ${i.name}${T(`（${i.sub}）`, ` (${i.sub})`)} × ${i.qty} = ${money(i.price * i.qty)}`);
     const ship = o.delivery === "ship" ? T("邮寄配送", "Ship to me") : T("约定面交", "Meet-up");
-    return [T(`Into Starlight 订单 ${o.id}`, `Into Starlight order ${o.id}`), "", ...lines, "", T(`小计：${money(o.subtotal)}（运费待确认）`, `Subtotal: ${money(o.subtotal)} (shipping to be confirmed)`), "",
+    return [T(`Into Starlight 订单 ${o.id}`, `Into Starlight order ${o.id}`), "", ...lines, "", T(`小计：${money(o.subtotal)}（运费${o.gift && o.gift.wrapPriceTbc ? "与礼品包装费" : ""}待确认）`, `Subtotal: ${money(o.subtotal)} (shipping${o.gift && o.gift.wrapPriceTbc ? " and gift wrap" : ""} to be confirmed)`), "",
       T(`姓名：${o.name}`, `Name: ${o.name}`), T(`电话：${o.phone}`, `Phone: ${o.phone}`), T(`取货：${ship}`, `Delivery: ${ship}`),
-      o.addr ? T(`地址：${o.addr}`, `Address: ${o.addr}`) : "", o.note ? T(`备注：${o.note}`, `Notes: ${o.note}`) : ""].filter((l, i, a) => l !== "" || (a[i - 1] !== "")).join("\n").trim();
+      o.addr ? T(`地址：${o.addr}`, `Address: ${o.addr}`) : "", o.note ? T(`备注：${o.note}`, `Notes: ${o.note}`) : "", ...(o.gift ? ["", ...giftOrderLines(o.gift)] : [])].filter((l, i, a) => l !== "" || (a[i - 1] !== "")).join("\n").trim();
   }
   function copy(t) {
     const done = () => toast(T("订单内容已复制", "Order copied"));
@@ -650,6 +729,140 @@
     navLinks.forEach((a) => a.classList.toggle("pill", a.getAttribute("href") === "#" + cur));
   }, { passive: true });
 
+  /* ---------------- 心境测试 · Scent quiz ---------------- */
+  // Each answer adds points to one or more series. Highest total wins; ties go to the Q1 answer.
+  const QUIZ = [
+    {
+      q: ["此刻，你最想要的是……", "Right now, what do you want most?"],
+      a: [
+        ["让家里安定、清爽", "A calm, clear home", { harmony: 3 }],
+        ["好好睡一觉", "A good night's sleep", { rest: 3 }],
+        ["专心把事情做好", "To focus and get things done", { focus: 3 }],
+        ["迎来新的机会与好运", "New opportunities and good fortune", { abundance: 3 }]
+      ]
+    },
+    {
+      q: ["你通常会在什么时候点蜡烛？", "When would you light it?"],
+      a: [
+        ["傍晚回家、招待朋友", "Evenings at home, or with guests", { harmony: 2 }],
+        ["睡前、泡澡、冥想", "Before bed, in the bath, meditating", { rest: 2 }],
+        ["工作、阅读、备考", "Working, reading, studying", { focus: 2 }],
+        ["早晨开工、重要会面之前", "Mornings, or before an important meeting", { abundance: 2 }]
+      ]
+    },
+    {
+      q: ["哪一种香气最吸引你？", "Which scent pulls you in?"],
+      a: [
+        ["柔和花香，绕着温暖木香", "Soft florals wrapped in warm woods", { harmony: 2 }],
+        ["薰衣草与橙花，带一点泥土气息", "Lavender and neroli, with a hint of earth", { rest: 2 }],
+        ["柠檬、迷迭香，一丝薄荷微凉", "Lemon, rosemary and a cool touch of mint", { focus: 2 }],
+        ["明亮柑橘，落在沉稳木香里", "Bright citrus over steady woods", { abundance: 2 }]
+      ]
+    },
+    {
+      q: ["这盏烛光是为谁点亮？", "Who is this candle for?"],
+      a: [
+        ["给自己", "For me", {}],
+        ["送给家人，或贺新居", "Family, or a new home", { harmony: 1 }, true],
+        ["送给正在努力的朋友", "A friend who's working hard", { focus: 1, abundance: 1 }, true],
+        ["送给需要好好休息的人", "Someone who needs rest", { rest: 1 }, true]
+      ]
+    }
+  ];
+  const quiz = { step: -1, answers: [], size: "small", forGift: false };
+
+  function quizResult() {
+    const score = { harmony: 0, rest: 0, focus: 0, abundance: 0 };
+    quiz.answers.forEach((ai, qi) => Object.entries(QUIZ[qi].a[ai][2]).forEach(([k, v]) => { score[k] += v; }));
+    const firstPick = Object.keys(QUIZ[0].a[quiz.answers[0]][2])[0];
+    const ranked = Object.keys(score).sort((a, b) => score[b] - score[a] || (b === firstPick) - (a === firstPick));
+    return { best: P[ranked[0]], next: P[ranked[1]] };
+  }
+
+  function renderQuiz() {
+    const box = $("#quizCard");
+    if (!box) return;
+    // Intro
+    if (quiz.step < 0) {
+      box.className = "quiz-card is-intro";
+      box.innerHTML = `
+        <div class="qz-glyphs" aria-hidden="true">${PRODUCTS.map((p) => guaSVG(p, 34)).join("")}</div>
+        <p class="kicker">${T("心境测试 · Find your candle", "Find your candle · 心境测试")}</p>
+        <h2 id="quizTitle">${T("此刻，哪一盏烛光与你相应？", "Which candle answers your mood right now?")}</h2>
+        <p class="qz-lead">${T("四个问题，约 30 秒。循着你此刻的心境，为你找到四大系列中最相应的那一款。", "Four questions, about 30 seconds. We'll match your state of mind to one of the four series.")}</p>
+        <button class="btn btn-dark" id="qzStart" type="button">${T("开始测试", "Start")}</button>`;
+      $("#qzStart").addEventListener("click", () => startQuiz());
+      return;
+    }
+    // Result
+    if (quiz.step >= QUIZ.length) {
+      const { best: p, next } = quizResult();
+      if (!sizesFor(p).includes(quiz.size)) quiz.size = "small";
+      box.className = "quiz-card is-result";
+      box.style.setProperty("--c", p.c); box.style.setProperty("--c-soft", p.soft);
+      box.innerHTML = `
+        <div class="qz-photo"><img src="${p.photo}" alt="${fullName(p)}" width="864" height="1152"></div>
+        <div class="qz-res">
+          <p class="kicker">${T("你此刻的那一盏烛光", "The candle for this moment")}</p>
+          <div class="qz-name">${guaSVG(p, 40)}<h2 id="quizTitle">${T(`${p.zh} <em>${p.en}</em>`, `${p.en} <em>${p.zh}</em>`)}</h2></div>
+          <p class="gua-line">${F(p, "gua")}<span>${T(`「${p.guaQuote}」`, `“${F(p, "guaQuote")}”`)}</span></p>
+          <p class="qz-lines">${F(p, "lines").join("<br>")}</p>
+          <ul class="qz-intents">${F(p, "intents").map((t) => `<li>${t}</li>`).join("")}</ul>
+          <p class="qz-scent"><b>${T("香气印象", "Scent impression")}</b>${F(p, "scent")}</p>
+          <div class="qz-sizes" role="radiogroup" aria-label="${T("尺寸", "Size")}">${sizesFor(p).map((k) => `<button type="button" role="radio" aria-checked="${k === quiz.size}" data-qsize="${k}">${T(SIZES[k].zh, SIZES[k].en)} ${SIZES[k].g} · ${money(priceOf(k))}</button>`).join("")}</div>
+          <div class="qz-actions">
+            <button class="btn btn-dark" id="qzAdd" type="button">${T("加入购物车", "Add to cart")}</button>
+            <button class="btn btn-outline" id="qzView" type="button">${T("查看详情", "See details")}</button>
+          </div>
+          ${quiz.forGift ? `<div class="qz-gift"><span>${T("这是一份礼物？结账时可附上祝福卡与礼品包装。", "Is it a gift? You can add a card message and gift wrap at checkout.")}</span><button type="button" class="link-btn" id="qzGift">${gift.on ? T("✓ 已开启送礼选项", "✓ Gift option on") : T("开启送礼选项", "Turn on gift option")}</button></div>` : ""}
+          <p class="qz-more">${T("也与你相应：", "Also a good match: ")}<button type="button" class="link-btn" data-qview="${next.id}">${fullName(next)}</button><span class="sep">·</span><button type="button" class="link-btn" id="qzRetake">${T("重新测试", "Retake the quiz")}</button></p>
+        </div>`;
+      $$("[data-qsize]", box).forEach((b) => b.addEventListener("click", () => { quiz.size = b.dataset.qsize; renderQuiz(); }));
+      $("#qzAdd").addEventListener("click", () => {
+        addToCart(p.id, quiz.size, 1);
+        toast(`${T("已加入购物车", "Added to cart")} · ${fullName(p)} ${T(SIZES[quiz.size].zh, SIZES[quiz.size].en)}`);
+        openLayer($("#cartDrawer"));
+      });
+      $("#qzView").addEventListener("click", () => { select(p.id); state.size = quiz.size; renderBuy(); $("#shop").scrollIntoView({ behavior: "smooth" }); });
+      $$("[data-qview]", box).forEach((b) => b.addEventListener("click", () => { select(b.dataset.qview); $("#shop").scrollIntoView({ behavior: "smooth" }); }));
+      $("#qzRetake").addEventListener("click", () => startQuiz());
+      const g = $("#qzGift");
+      if (g) g.addEventListener("click", () => { setGift({ on: true }); renderQuiz(); toast(T("已开启送礼选项，可在购物车填写祝福卡", "Gift option on. Write your card message in the cart")); });
+      return;
+    }
+    // Question
+    const qi = quiz.step, Q = QUIZ[qi];
+    box.className = "quiz-card is-q";
+    box.style.removeProperty("--c"); box.style.removeProperty("--c-soft");
+    box.innerHTML = `
+      <div class="qz-top">
+        <button type="button" class="link-btn" id="qzBack">${T("← 上一题", "← Back")}</button>
+        <div class="qz-progress" aria-label="${T(`第 ${qi + 1} 题，共 ${QUIZ.length} 题`, `Question ${qi + 1} of ${QUIZ.length}`)}">${QUIZ.map((_, i) => `<span class="${i < qi ? "done" : i === qi ? "now" : ""}"></span>`).join("")}</div>
+        <span class="qz-count">${qi + 1} / ${QUIZ.length}</span>
+      </div>
+      <h2 id="quizTitle">${T(Q.q[0], Q.q[1])}</h2>
+      <div class="qz-options">${Q.a.map((a, i) => `<button type="button" class="qz-opt${quiz.answers[qi] === i ? " picked" : ""}" data-ans="${i}"><span class="qz-mark" aria-hidden="true">✦</span>${T(a[0], a[1])}</button>`).join("")}</div>`;
+    $("#qzBack").addEventListener("click", () => { quiz.step -= 1; renderQuiz(); });
+    $$("[data-ans]", box).forEach((b) => b.addEventListener("click", () => {
+      quiz.answers[qi] = Number(b.dataset.ans);
+      if (qi === QUIZ.length - 1) quiz.forGift = !!Q.a[quiz.answers[qi]][3];
+      quiz.step += 1;
+      if (quiz.step >= QUIZ.length) {
+        const r = quizResult().best;
+        track(null, "quiz_complete", { extra: { quiz_result: r.id, for_gift: quiz.forGift } });
+      }
+      renderQuiz();
+      $("#quiz").scrollIntoView({ behavior: "smooth", block: "start" });
+    }));
+  }
+  function startQuiz(mode) {
+    quiz.step = 0; quiz.answers = []; quiz.size = "small"; quiz.forGift = false;
+    if (mode === "gift") quiz.answers[3] = undefined;
+    track(null, "quiz_start", { extra: { quiz_entry: mode || "page" } });
+    renderQuiz();
+  }
+  $$("[data-quiz-start]").forEach((a) => a.addEventListener("click", () => startQuiz(a.dataset.quizStart || "hero")));
+
   /* ---------------- Language (中 / EN) ---------------- */
   const sw = $("#langSwitch");
   function applyLang(lang, save) {
@@ -662,7 +875,7 @@
     sw.setAttribute("aria-checked", String(LANG === "en"));
     $("#announceText").textContent = T(CFG.announcement || "一烛一卦，一念一境", CFG.announcementEn || "One candle, one hexagram. One thought, one world.");
     renderCollection(); renderSet(); renderFAQ();
-    renderGallery(); renderBuy(); renderCart();
+    renderGallery(); renderBuy(); renderCart(); renderQuiz();
     if ($("#trackModal").classList.contains("open")) renderTrack($("#trQ") ? $("#trQ").value : "");
   }
   // tap to flip; drag or swipe the switch left/right to choose

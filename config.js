@@ -43,6 +43,10 @@ window.SHOP_CONFIG = {
     notes: "entry.2125842075"
   },
 
+  // Gift wrap: set a price (e.g. 10) to add it to the order total.
+  // Leave as null and shoppers see "price confirmed on WhatsApp".
+  giftWrapPrice: null,
+
   // Optional contact links shown in the footer (leave empty to hide)
   email: "",
   instagram: "",   // handle without @, e.g. "intostarlight"

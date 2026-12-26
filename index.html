@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=10">
+<link rel="stylesheet" href="styles.css?v=12">
 </head>
 <body>
 
@@ -28,6 +28,7 @@
     <nav class="main-nav" aria-label="主导航 / Main">
       <a href="#top" class="pill"><span data-l="zh">首页</span><span data-l="en">Home</span></a>
       <a href="#story"><span data-l="zh">品牌故事</span><span data-l="en">Story</span></a>
+      <a href="#quiz"><span data-l="zh">心境测试</span><span data-l="en">Quiz</span></a>
       <a href="#collection"><span data-l="zh">四大系列</span><span data-l="en">Series</span></a>
       <a href="#gift"><span data-l="zh">赠礼</span><span data-l="en">Gifting</span></a>
       <a href="#shop"><span data-l="zh">选购</span><span data-l="en">Shop</span></a>
@@ -66,7 +67,7 @@
       <p class="hero-sub"><span data-l="zh">点一盏烛光，遇见内心的星光。</span><span data-l="en">Light a candle, and meet the starlight within.</span></p>
       <div class="hero-cta">
         <a href="#collection" class="btn btn-light"><span data-l="zh">探索四大系列 ↓</span><span data-l="en">Explore the four series ↓</span></a>
-        <a href="#shop" class="btn btn-ghost-light"><span data-l="zh">选购蜡烛</span><span data-l="en">Shop candles</span></a>
+        <a href="#quiz" class="btn btn-ghost-light" data-quiz-start><span data-l="zh">✦ 心境测试：找到你的那一盏</span><span data-l="en">✦ Find your candle</span></a>
       </div>
     </div>
     <div class="hero-art" aria-hidden="true">
@@ -100,6 +101,13 @@
       <p class="mt"><span data-l="zh">在烛光、草本与香气的相互呼应中，营造一个调频、转念与自我疗愈的空间。</span><span data-l="en">Where candlelight, herbs and fragrance answer one another, it creates a space to retune, shift your mindset and heal yourself.</span></p>
       <p class="story-close"><span data-l="zh">一烛一卦，一念一境。<br>让每一次点燃，都成为一次与内心的对话。</span><span data-l="en">One candle, one hexagram. One thought, one world.<br>Let every lighting become a conversation with your inner self.</span></p>
     </div>
+  </div>
+</section>
+
+<!-- Scent quiz -->
+<section class="quiz" id="quiz" aria-labelledby="quizTitle">
+  <div class="wrap">
+    <div class="quiz-card" id="quizCard" aria-live="polite"></div>
   </div>
 </section>
 
@@ -151,6 +159,7 @@
 
       <button class="btn btn-outline wide" id="addCart"><span data-l="zh">加入购物车</span><span data-l="en">Add to cart</span></button>
       <button class="btn btn-dark wide" id="buyNow"><span data-l="zh">立即下单</span><span data-l="en">Buy now</span></button>
+      <label class="gift-check"><input type="checkbox" id="giftPdp"><span class="gc-box" aria-hidden="true"></span><span class="gc-text"><span data-l="zh">这是一份礼物：可附祝福卡与礼品包装</span><span data-l="en">This is a gift: add a card message and gift wrap</span></span></label>
       <p class="pay-note"><span data-l="zh">提交订单后，我们会通过 WhatsApp 与你确认运费与付款方式。</span><span data-l="en">After you place your order, we’ll confirm shipping and payment with you on WhatsApp.</span></p>
 
       <div class="tabs">
@@ -179,6 +188,10 @@
     <h2><span data-l="zh">一盏烛光，一份祝愿。</span><span data-l="en">One candle, one wish.</span></h2>
     <p><span data-l="zh">每一卦，蕴藏着一份人生智慧。<br>每一盏烛光，承载着一份美好祝愿。</span><span data-l="en">Each hexagram holds a piece of life’s wisdom.<br>Each candle carries a heartfelt wish.</span></p>
     <p><span data-l="zh">送给自己，也送给心中惦念的人。<br>愿这份来自东方智慧的心意，陪伴生命中的每一个当下。</span><span data-l="en">For yourself, and for the people you hold dear.<br>May this gift of Eastern wisdom keep you company in every moment of life.</span></p>
+    <div class="gift-actions">
+      <a href="#quiz" class="btn btn-light" data-quiz-start="gift"><span data-l="zh">为 TA 找一盏烛光</span><span data-l="en">Find one for someone</span></a>
+      <a href="#shop" class="btn btn-ghost-light" data-gift-on><span data-l="zh">作为礼物选购</span><span data-l="en">Shop as a gift</span></a>
+    </div>
     <a href="#top" class="gift-top"><span data-l="zh">回到页首 ↑</span><span data-l="en">Back to top ↑</span></a>
   </div>
 </section>
@@ -227,6 +240,7 @@
   <nav class="menu-links">
     <a href="#top" data-close><span data-l="zh">首页</span><span data-l="en">Home</span></a>
     <a href="#story" data-close><span data-l="zh">品牌故事</span><span data-l="en">Our Story</span></a>
+    <a href="#quiz" data-close><span data-l="zh">心境测试</span><span data-l="en">Find your candle</span></a>
     <a href="#collection" data-close><span data-l="zh">四大系列</span><span data-l="en">The Four Series</span></a>
     <a href="#gift" data-close><span data-l="zh">赠礼</span><span data-l="en">Gifting</span></a>
     <a href="#shop" data-close><span data-l="zh">选购</span><span data-l="en">Shop</span></a>
@@ -259,7 +273,7 @@
   </div>
 </div>
 
-<script src="config.js?v=10"></script>
-<script src="app.js?v=10"></script>
+<script src="config.js?v=12"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>

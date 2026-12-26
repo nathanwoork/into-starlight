@@ -11,6 +11,10 @@ It's a static site with no build step: plain HTML, CSS and JavaScript, served by
 - Check out with their name, phone and address. This creates an order number, and they send the order to the shop on WhatsApp
 - Look up orders they placed on the same device (查询订单)
 
+## Scent quiz and gifting
+- **心境测试 / Find your candle:** four questions that recommend one of the four series, with add-to-cart on the result. Change the questions or answer weights in the `QUIZ` list in `app.js`.
+- **Gift option:** "This is a gift" on the product, and "Make it a gift" in the cart. It adds a card message, gift wrap and a no-prices option, and checkout then asks for the recipient. Gift details appear in the WhatsApp message and in the Notes column of the Orders sheet. Set `giftWrapPrice` in `config.js` to charge for wrapping.
+
 ## Languages
 The 中 / EN switch in the header changes the whole page, including cart, checkout and order messages. Shoppers can tap it or swipe it left or right, and the site remembers their choice. A link can also open straight in English with `?lang=en`.
 
